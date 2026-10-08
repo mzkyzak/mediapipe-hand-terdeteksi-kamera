@@ -87,12 +87,16 @@ async function initCamera() {
     const v3 = document.getElementById("video-mode3");
     const v4 = document.getElementById("video-mode4");
     const v5 = document.getElementById("video-mode5");
+    const v6 = document.getElementById("video-mode6");
+    const v7 = document.getElementById("video-mode7");
 
     if (v1) v1.srcObject = mediaStream;
     if (v2) v2.srcObject = mediaStream;
     if (v3) v3.srcObject = mediaStream;
     if (v4) v4.srcObject = mediaStream;
     if (v5) v5.srcObject = mediaStream;
+    if (v6) v6.srcObject = mediaStream;
+    if (v7) v7.srcObject = mediaStream;
 
     return true;
   } catch (err) {
@@ -117,7 +121,7 @@ async function loadModels() {
       });
     }
     if (loading) loading.style.display = "none";
-    console.log("Ã¢Å“â€¦ MediaPipe & BlazeFace models loaded successfully!");
+    console.log("✅ MediaPipe & BlazeFace models loaded successfully!");
     return true;
   } catch (err) {
     if (loading) loading.style.display = "none";
@@ -171,6 +175,10 @@ async function processFrame() {
     renderMode4(faces, hands);
   } else if (currentMode === "mode5") {
     renderMode5(faces, hands);
+  } else if (currentMode === "mode6") {
+    renderMode6(faces, hands);
+  } else if (currentMode === "mode7") {
+    renderMode7(faces, hands);
   }
 
   requestAnimationFrame(processFrame);
@@ -263,7 +271,7 @@ function renderMode1(faces, hands) {
 }
 
 // MODE 2: Photo Blur Trend (Portrait Depth Bokeh)
-// BLUR hanya aktif saat Ã¢Å“Å’Ã¯Â¸Â 2 jari (telunjuk + jari tengah naik, lainnya turun)
+// BLUR hanya aktif saat ✌️ 2 jari (telunjuk + jari tengah naik, lainnya turun)
 function renderMode2(faces, hands) {
   const videoElem = document.getElementById("video-mode2");
   const blurCanvas = document.getElementById("overlay-mode2");
@@ -277,7 +285,7 @@ function renderMode2(faces, hands) {
 
   ctx.clearRect(0, 0, blurCanvas.width, blurCanvas.height);
 
-  // Deteksi Ã¢Å“Å’Ã¯Â¸Â Peace / 2 jari: HANYA telunjuk & jari tengah naik, jari manis & kelingking turun
+  // Deteksi ✌️ Peace / 2 jari: HANYA telunjuk & jari tengah naik, jari manis & kelingking turun
   let isPeaceGesture = false;
   let peaceHand = null;
 
@@ -296,11 +304,11 @@ function renderMode2(faces, hands) {
 
   const isBlurActive = isPeaceGesture || isPhotoBlurActive;
 
-  // Terapkan blur HANYA kalau gesture Ã¢Å“Å’Ã¯Â¸Â 2 jari terdeteksi
+  // Terapkan blur HANYA kalau gesture ✌️ 2 jari terdeteksi
   if (isBlurActive) {
     videoElem.classList.add("blurred");
 
-    // Overlay titik neon di atas tangan yang gesture Ã¢Å“Å’Ã¯Â¸Â
+    // Overlay titik neon di atas tangan yang gesture ✌️
     if (peaceHand) {
       const k = peaceHand;
       ctx.save();
@@ -330,7 +338,7 @@ function renderMode2(faces, hands) {
       ctx.shadowBlur = 0;
       ctx.font = "bold 18px Outfit, sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText("Ã¢Å“Å’Ã¯Â¸Â Photo Blur ON", 16, 32);
+      ctx.fillText("✌️ Photo Blur ON", 16, 32);
 
       ctx.restore();
     }
@@ -341,7 +349,7 @@ function renderMode2(faces, hands) {
     if (hands.length > 0) {
       ctx.font = "bold 16px Outfit, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.fillText("Ã¢Å“Å’Ã¯Â¸Â Tunjuk 2 jari untuk blur", 16, 32);
+      ctx.fillText("✌️ Tunjuk 2 jari untuk blur", 16, 32);
     }
   }
 
@@ -352,11 +360,11 @@ function renderMode2(faces, hands) {
   const elHandCount = document.getElementById("res-mode2-hand-count");
 
   if (elBlurStatus) {
-    elBlurStatus.textContent = isBlurActive ? "Ã¢Å“Â¨ AKTIF (Bokeh)" : "Off (Butuh Ã¢Å“Å’Ã¯Â¸Â 2 Jari)";
+    elBlurStatus.textContent = isBlurActive ? "✨ AKTIF (Bokeh)" : "Off (Butuh ✌️ 2 Jari)";
     elBlurStatus.style.color = isBlurActive ? "var(--neon-green)" : "var(--neon-cyan)";
   }
   if (elGesture) {
-    elGesture.textContent = isPeaceGesture ? "Ã¢Å“Å’Ã¯Â¸Â 2 Jari (Peace)" : (hands.length > 0 ? "Tangan Terdeteksi" : "-");
+    elGesture.textContent = isPeaceGesture ? "✌️ 2 Jari (Peace)" : (hands.length > 0 ? "Tangan Terdeteksi" : "-");
   }
   if (elFaceCount) elFaceCount.textContent = faces.length;
   if (elHandCount) elHandCount.textContent = hands.length;
@@ -491,7 +499,7 @@ function toggleAutoSyncAudio(enabled) {
 function updateMode2AudioUI() {
   const btn = document.getElementById("btn-toggle-mode2-audio");
   if (btn) {
-    btn.textContent = isMode2AudioPlaying ? "Ã¢ÂÂ¸Ã¯Â¸Â Mute Audio MP3" : "Ã°Å¸Å½Âµ Play Musik MP3";
+    btn.textContent = isMode2AudioPlaying ? "â¸ï¸ Mute Audio MP3" : "ðŸŽµ Play Musik MP3";
     btn.style.color = "#ffffff";
     btn.style.fontWeight = "700";
     btn.style.textShadow = "0 1px 4px rgba(0,0,0,0.5)";
@@ -566,7 +574,7 @@ function toggleAutoSyncMode4Audio(enabled) {
 function updateMode4AudioUI() {
   const btn = document.getElementById("btn-toggle-mode4-audio");
   if (btn) {
-    btn.textContent = isMode4AudioPlaying ? "Ã¢ÂÂ¸Ã¯Â¸Â Mute Audio MP3" : "Ã°Å¸Å½Âµ Play Musik MP3";
+    btn.textContent = isMode4AudioPlaying ? "â¸ï¸ Mute Audio MP3" : "ðŸŽµ Play Musik MP3";
     btn.style.color = "#ffffff";
     btn.style.fontWeight = "700";
     btn.style.textShadow = "0 1px 4px rgba(0,0,0,0.5)";
@@ -597,26 +605,26 @@ function syncMode4AudioWithHands(isHandDetected) {
 
 
 // =====================================================
-// MODE 3: NovaSpark 3D Engine Ã¢â‚¬â€ Professional Particle Interaction
+// MODE 3: NovaSpark 3D Engine  Professional Particle Interaction
 // =====================================================
 
 const M3_SHAPES = [
-  { id: "HEART", name: "REALISTIC LOVE 3D", emoji: "Ã°Å¸â€™â€“" },
-  { id: "STAR_FORGE", name: "STAR FORGE 3D", emoji: "Ã¢Å¡Â¡" },
-  { id: "EARTH_SOLAR", name: "BUMI TATA SURYA", emoji: "Ã°Å¸Å’Â" },
-  { id: "MZKYZAK_NAME", name: "PARTIKEL MZKYZAK", emoji: "Ã¢Å“Â¨" },
-  { id: "GALAXY", name: "GALAXY", emoji: "Ã°Å¸Å’Å’" },
-  { id: "NEBULA", name: "NEBULA", emoji: "Ã°Å¸Å’Â " },
-  { id: "SATURN", name: "SATURN", emoji: "Ã°Å¸ÂªÂ" },
-  { id: "LOTUS", name: "LOTUS", emoji: "Ã°Å¸ÂªÂ·" },
-  { id: "JELLYFISH", name: "JELLYFISH", emoji: "Ã°Å¸ÂªÂ¼" },
-  { id: "TORUS", name: "TORUS", emoji: "Ã°Å¸ÂÂ©" },
-  { id: "TORNADO", name: "TORNADO", emoji: "Ã°Å¸Å’ÂªÃ¯Â¸Â" },
-  { id: "DOUBLEHELIX", name: "DOUBLE HELIX", emoji: "Ã°Å¸Â§Â¬" },
-  { id: "CUBE", name: "CUBE", emoji: "Ã°Å¸Â§Å " },
-  { id: "BUTTERFLY", name: "BUTTERFLY", emoji: "Ã°Å¸Â¦â€¹" },
-  { id: "PEACHBLOSSOM", name: "PEACH BLOSSOM", emoji: "Ã°Å¸Å’Â¸" },
-  { id: "MZKYZAK_STAR", name: "MZKYZAK STAR", emoji: "Ã¢Â­Â" },
+  { id: "HEART", name: "REALISTIC LOVE 3D", emoji: "💖" },
+  { id: "STAR_FORGE", name: "STAR FORGE 3D", emoji: "âš¡" },
+  { id: "EARTH_SOLAR", name: "BUMI TATA SURYA", emoji: "🌍" },
+  { id: "MZKYZAK_NAME", name: "PARTIKEL MZKYZAK", emoji: "✨" },
+  { id: "GALAXY", name: "GALAXY", emoji: "🌌" },
+  { id: "NEBULA", name: "NEBULA", emoji: "🌍 " },
+  { id: "SATURN", name: "SATURN", emoji: "ðŸª" },
+  { id: "LOTUS", name: "LOTUS", emoji: "ðŸª·" },
+  { id: "JELLYFISH", name: "JELLYFISH", emoji: "ðŸª¼" },
+  { id: "TORUS", name: "TORUS", emoji: "ðŸ©" },
+  { id: "TORNADO", name: "TORNADO", emoji: "🌍ª" },
+  { id: "DOUBLEHELIX", name: "DOUBLE HELIX", emoji: "ðŸ§¬" },
+  { id: "CUBE", name: "CUBE", emoji: "ðŸ§Š" },
+  { id: "BUTTERFLY", name: "BUTTERFLY", emoji: "🦋" },
+  { id: "PEACHBLOSSOM", name: "PEACH BLOSSOM", emoji: "🌍¸" },
+  { id: "MZKYZAK_STAR", name: "MZKYZAK STAR", emoji: "â­" },
 ];
 
 let m3_shapeIdx = 0;
@@ -746,7 +754,7 @@ function renderMode3(faces, hands) {
       if (isFiveFingers && palmSpeed > 35 && (now - m3_lastSlapTime > 600)) {
         m3_lastSlapTime = now;
         m3_setShape((m3_shapeIdx + 1) % M3_SHAPES.length);
-        detectedGesture = "Ã°Å¸â€“ÂÃ¯Â¸Â Kibasan Tangan 1 (Next Shape)";
+        detectedGesture = " Kibasan Tangan 1 (Next Shape)";
       }
     }
     m3_prevPalmX = pts0[9].x;
@@ -758,13 +766,13 @@ function renderMode3(faces, hands) {
         addRotY += 0.02;
         addRotX += 0.01;
         targetScale = 1.35 * depthScale;
-        detectedGesture = "Ã°Å¸â€™Â¥ 5 Jari Open (Cosmic Supernova)";
+        detectedGesture = "💥 5 Jari Open (Cosmic Supernova)";
       } else if (forwardScale > 0.35) {
         isBurst = true;
         addRotY += 0.018;
         addRotX += 0.008;
         targetScale = 1.25 * depthScale;
-        detectedGesture = "Ã°Å¸Å¡â‚¬ Tangan 1 Maju (Forward Motion)";
+        detectedGesture = "🚀 Tangan 1 Maju (Forward Motion)";
       } else if (isTwoFingers) {
         // Plane Roll (Z-axis rotation)
         const angle = Math.atan2(pts0[8].y - pts0[12].y, pts0[8].x - pts0[12].x);
@@ -776,7 +784,7 @@ function renderMode3(faces, hands) {
         }
         m3_prevRollAngle = angle;
         targetScale = 1.1;
-        detectedGesture = "Ã¢Å“Å’Ã¯Â¸Â 2 Jari (Plane Roll Z)";
+        detectedGesture = "✌️ 2 Jari (Plane Roll Z)";
       } else if (isIndexOnly) {
         // Fine Precision View Rotation (Index Tip)
         if (m3_prevFingerPos !== null) {
@@ -787,10 +795,10 @@ function renderMode3(faces, hands) {
         }
         m3_prevFingerPos = { x: pts0[8].x, y: pts0[8].y };
         targetScale = 1.15;
-        detectedGesture = "Ã¢ËœÂÃ¯Â¸Â 1 Jari (Precision Rotation)";
+        detectedGesture = " 1 Jari (Precision Rotation)";
       } else {
         targetScale = depthScale;
-        detectedGesture = `Ã°Å¸â€“ÂÃ¯Â¸Â Tangan 1 Ref (${hands.length} Total Hand${hands.length > 1 ? 's' : ''})`;
+        detectedGesture = ` Tangan 1 Ref (${hands.length} Total Hand${hands.length > 1 ? 's' : ''})`;
       }
     }
 
@@ -841,7 +849,7 @@ function renderMode3(faces, hands) {
         ctx.fillStyle = "#00f0ff";
         ctx.shadowColor = "#000000";
         ctx.shadowBlur = 4;
-        ctx.fillText("Ã°Å¸â€“ÂÃ¯Â¸Â TANGAN 1 (REF ROTASI)", ptsH[0].x - 40, ptsH[0].y + 25);
+        ctx.fillText(" TANGAN 1 (REF ROTASI)", ptsH[0].x - 40, ptsH[0].y + 25);
       }
       ctx.restore();
     });
@@ -872,7 +880,7 @@ function renderMode3(faces, hands) {
     ctx.textAlign = "center";
     ctx.shadowColor = "#00ff99";
     ctx.shadowBlur = 20;
-    ctx.fillText("Ã¢Â­Â MZKYZAK BINTANG KECIL 3D Ã¢Â­Â", W / 2, 45);
+    ctx.fillText("â­ MZKYZAK BINTANG KECIL 3D â­", W / 2, 45);
     ctx.restore();
   }
 
@@ -925,7 +933,7 @@ function renderMode3(faces, hands) {
 }
 
 // =====================================================
-// MODE 4: RetroLens Ã¢â‚¬â€ Hand Portal Filter (python-handtrack)
+// MODE 4: RetroLens  Hand Portal Filter (python-handtrack)
 // =====================================================
 
 let rl_filterIdx = 0;
@@ -945,17 +953,17 @@ function rl_showToast(msg) {
 
 // Filter bank matching python-handtrack main.py & Retrolens
 const RETROLENS_FILTERS = [
-  { id: "dual-tone", name: "DUAL-TONE", emoji: "Ã°Å¸Å½Â¨", fn: applyDualTone },
-  { id: "mono", name: "MONO", emoji: "Ã¢Å¡Â«", fn: applyMono },
-  { id: "pixelate", name: "PIXELATE", emoji: "Ã°Å¸Å¸Â¦", fn: applyPixelate },
-  { id: "invert", name: "INVERT", emoji: "Ã°Å¸â€â€ž", fn: applyInvert },
-  { id: "sepia", name: "SEPIA", emoji: "Ã°Å¸â€œÅ“", fn: applySepia },
-  { id: "blur", name: "BLUR", emoji: "Ã°Å¸Å’Â«Ã¯Â¸Â", fn: applyBlur },
-  { id: "thermal", name: "THERMAL", emoji: "Ã°Å¸Å’Â¡Ã¯Â¸Â", fn: applyThermal },
-  { id: "sketch", name: "SKETCH", emoji: "Ã¢Å“ÂÃ¯Â¸Â", fn: applySketch },
-  { id: "glitch", name: "GLITCH", emoji: "Ã¢Å¡Â¡", fn: applyGlitch },
-  { id: "neon", name: "NEON", emoji: "Ã°Å¸â€Â²", fn: applyNeon },
-  { id: "rainbow", name: "RAINBOW", emoji: "Ã°Å¸Å’Ë†", fn: applyRainbowWave },
+  { id: "dual-tone", name: "DUAL-TONE", emoji: "ðŸŽ¨", fn: applyDualTone },
+  { id: "mono", name: "MONO", emoji: "âš«", fn: applyMono },
+  { id: "pixelate", name: "PIXELATE", emoji: "ðŸŸ¦", fn: applyPixelate },
+  { id: "invert", name: "INVERT", emoji: "", fn: applyInvert },
+  { id: "sepia", name: "SEPIA", emoji: "📜", fn: applySepia },
+  { id: "blur", name: "BLUR", emoji: "🌍«", fn: applyBlur },
+  { id: "thermal", name: "THERMAL", emoji: "🌍¡", fn: applyThermal },
+  { id: "sketch", name: "SKETCH", emoji: "", fn: applySketch },
+  { id: "glitch", name: "GLITCH", emoji: "âš¡", fn: applyGlitch },
+  { id: "neon", name: "NEON", emoji: "", fn: applyNeon },
+  { id: "rainbow", name: "RAINBOW", emoji: "🌈", fn: applyRainbowWave },
 ];
 
 function rl_initFilterBar() {
@@ -1377,14 +1385,14 @@ function renderMode4(faces, hands) {
   if (fist_count >= 2 && now - rl_lastModeToggleTime > 1200) {
     rl_is3DMode = !rl_is3DMode;
     rl_lastModeToggleTime = now;
-    rl_showToast(`Ã°Å¸â€˜Å  DUAL FIST: Switched to ${rl_is3DMode ? "3D Mesh Mode" : "2D Quad Mode"}`);
+    rl_showToast(`👊 DUAL FIST: Switched to ${rl_is3DMode ? "3D Mesh Mode" : "2D Quad Mode"}`);
   }
 
   // Filter Switch Trigger with cooldown
   if (change_filter && now - rl_lastPinchTime > 400) {
     rl_setFilter((rl_filterIdx + 1) % RETROLENS_FILTERS.length);
     rl_lastPinchTime = now;
-    rl_showToast("Ã°Å¸â€˜Å’ FILTER Switched: " + RETROLENS_FILTERS[rl_filterIdx].name);
+    rl_showToast("👌 FILTER Switched: " + RETROLENS_FILTERS[rl_filterIdx].name);
   }
 
   // --- RENDER PORTAL FILTER PIPELINE MATCHING PYTHON RETROLENS ---
@@ -1496,9 +1504,9 @@ function renderMode4(faces, hands) {
   ctx.shadowColor = "#000000";
   ctx.shadowBlur = 4;
   const modeStr = rl_is3DMode ? "3D Mesh Portal" : (is_bowtie ? "2D Bowtie Quad" : "2D Clean Quad");
-  ctx.fillText(`MODE: ${modeStr} [2 Fist Ã°Å¸â€˜Å  / Key 'C']`, 14, 28);
+  ctx.fillText(`MODE: ${modeStr} [2 Fist 👊 / Key 'C']`, 14, 28);
   ctx.fillStyle = "#00ffff";
-  ctx.fillText(`FILTER: ${activeFilter.name} [Pinch Ã°Å¸â€˜Å’ / Key 'N'/'P']`, 14, 50);
+  ctx.fillText(`FILTER: ${activeFilter.name} [Pinch 👌 / Key 'N'/'P']`, 14, 50);
   ctx.restore();
 
   // --- Toast Alert Popup ---
@@ -1521,7 +1529,7 @@ function renderMode4(faces, hands) {
     ctx.textAlign = "center";
     ctx.shadowColor = "#000";
     ctx.shadowBlur = 6;
-    ctx.fillText("Ã°Å¸â€˜â€¹ Bentangkan tangan lu (hingga 4 tangan) untuk membuka portal filter retro! Ã°Å¸â„¢â€š", cw / 2, ch - 90);
+    ctx.fillText("👋 Bentangkan tangan lu (hingga 4 tangan) untuk membuka portal filter retro! 🙂", cw / 2, ch - 90);
     ctx.restore();
   }
 
@@ -1533,11 +1541,11 @@ function renderMode4(faces, hands) {
 
   if (elFilterName) elFilterName.textContent = activeFilter.emoji + " " + activeFilter.name;
   if (elPortalType) {
-    elPortalType.textContent = scaledHands.length > 0 ? `Ã¢Å“Â¨ ${modeStr} (${scaledHands.length} Tangan)` : "Off (Tanpa Tangan)";
+    elPortalType.textContent = scaledHands.length > 0 ? `✨ ${modeStr} (${scaledHands.length} Tangan)` : "Off (Tanpa Tangan)";
     elPortalType.style.color = scaledHands.length > 0 ? "var(--neon-green)" : "var(--neon-cyan)";
   }
   if (elGesture) {
-    elGesture.textContent = fist_count >= 2 ? "Ã°Å¸â€˜Å  Dual Fist (Toggle Mode)" : (change_filter ? "Ã°Å¸â€˜Å’ Pinch (Switch Filter)" : (scaledHands.length > 0 ? `${scaledHands.length} Tangan Terdeteksi` : "-"));
+    elGesture.textContent = fist_count >= 2 ? "👊 Dual Fist (Toggle Mode)" : (change_filter ? "👌 Pinch (Switch Filter)" : (scaledHands.length > 0 ? `${scaledHands.length} Tangan Terdeteksi` : "-"));
   }
   if (elHandCount) elHandCount.textContent = hands.length;
 }
@@ -1548,10 +1556,10 @@ window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
   if (key === "n") {
     rl_setFilter((rl_filterIdx + 1) % RETROLENS_FILTERS.length);
-    rl_showToast("Ã°Å¸â€˜Å’ NEXT FILTER: " + RETROLENS_FILTERS[rl_filterIdx].name);
+    rl_showToast("👌 NEXT FILTER: " + RETROLENS_FILTERS[rl_filterIdx].name);
   } else if (key === "p") {
     rl_setFilter((rl_filterIdx - 1 + RETROLENS_FILTERS.length) % RETROLENS_FILTERS.length);
-    rl_showToast("Ã°Å¸â€˜Å’ PREV FILTER: " + RETROLENS_FILTERS[rl_filterIdx].name);
+    rl_showToast("👌 PREV FILTER: " + RETROLENS_FILTERS[rl_filterIdx].name);
   } else if (key === "s") {
     const canvas = document.getElementById("overlay-mode4");
     if (canvas) {
@@ -1559,7 +1567,7 @@ window.addEventListener("keydown", (e) => {
       link.download = `retrolens_${Date.now()}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-      rl_showToast("Ã°Å¸â€œÂ¸ SNAPSHOT SAVED!");
+      rl_showToast("📸 SNAPSHOT SAVED!");
     }
   }
 });
@@ -1592,36 +1600,29 @@ function switchMode(mode) {
     }
   }
 
-  // Init Mode 3 NovaSpark engine on first view (replaces heavy Three.js approach)
-  if (mode === "mode3") {
-    // NovaSpark uses 2D canvas Ã¢â‚¬â€ no ThreeScene needed
-    // ParticleSystem is initialized lazily inside renderMode3
-    // Just connect the webcam preview
-    if (mediaStream) {
-      const v3 = document.getElementById("video-mode3");
-      if (v3 && !v3.srcObject) v3.srcObject = mediaStream;
-    }
-  }
-
-  // Connect video-mode3 to camera stream
   if (mode === "mode3" && mediaStream) {
     const v3 = document.getElementById("video-mode3");
     if (v3 && !v3.srcObject) v3.srcObject = mediaStream;
   }
-
-  // Connect video-mode4 to camera stream
   if (mode === "mode4" && mediaStream) {
     const v4 = document.getElementById("video-mode4");
     if (v4 && !v4.srcObject) v4.srcObject = mediaStream;
     rl_initFilterBar();
   }
-
-  // Connect video-mode5 to camera stream
   if (mode === "mode5" && mediaStream) {
     const v5 = document.getElementById("video-mode5");
     if (v5 && !v5.srcObject) v5.srcObject = mediaStream;
   }
+  if (mode === "mode6" && mediaStream) {
+    const v6 = document.getElementById("video-mode6");
+    if (v6 && !v6.srcObject) v6.srcObject = mediaStream;
+  }
+  if (mode === "mode7" && mediaStream) {
+    const v7 = document.getElementById("video-mode7");
+    if (v7 && !v7.srcObject) v7.srcObject = mediaStream;
+  }
 }
+
 // Toggle Guide Modal (Kiri Atas Header)
 function toggleGuideModal() {
   const modal = document.getElementById("guide-modal");
@@ -1638,7 +1639,7 @@ function toggleTheme() {
   document.body.classList.toggle("light-mode");
   const isLight = document.body.classList.contains("light-mode");
   const btn = document.getElementById("theme-toggle-btn");
-  if (btn) btn.textContent = isLight ? "Ã¢Ëœâ‚¬Ã¯Â¸Â Light" : "Ã°Å¸Å’â„¢ Dark";
+  if (btn) btn.textContent = isLight ? "☀️ Light" : "🌙 Dark";
   localStorage.setItem("appTheme", isLight ? "light" : "dark");
 }
 
@@ -1647,7 +1648,7 @@ function loadSavedTheme() {
   if (saved === "light") {
     document.body.classList.add("light-mode");
     const btn = document.getElementById("theme-toggle-btn");
-    if (btn) btn.textContent = "Ã¢Ëœâ‚¬Ã¯Â¸Â Light";
+    if (btn) btn.textContent = "☀️ Light";
   }
 }
 
@@ -1682,6 +1683,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("tab-mode4").addEventListener("click", () => switchMode("mode4"));
   const tabMode5 = document.getElementById("tab-mode5");
   if (tabMode5) tabMode5.addEventListener("click", () => switchMode("mode5"));
+  const tabMode6 = document.getElementById("tab-mode6");
+  if (tabMode6) tabMode6.addEventListener("click", () => switchMode("mode6"));
+  const tabMode7 = document.getElementById("tab-mode7");
+  if (tabMode7) tabMode7.addEventListener("click", () => switchMode("mode7"));
 
   // Connect video-mode4 at start
   if (mediaStream) {
@@ -1694,7 +1699,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (btnToggleBlur) {
     btnToggleBlur.addEventListener("click", () => {
       isPhotoBlurActive = !isPhotoBlurActive;
-      btnToggleBlur.textContent = isPhotoBlurActive ? "Ã°Å¸â€œÂ¸ Blur Active" : "Ã°Å¸â€œÂ¸ Toggle Photo Blur";
+      btnToggleBlur.textContent = isPhotoBlurActive ? "📸 Blur Active" : "📸 Toggle Photo Blur";
     });
   }
 });
@@ -2199,54 +2204,55 @@ function renderMode5(faces, hands) {
     f5IsDrawUnlocked = false;
   }
 
-  // === 🖐️🖐️ 2 TANGAN TERBUKA (4/5 JARI): SCREENSHOT 3 DETIK WITH ANIMATION & 2S TOAST ===
-  const is2HandsBothOpen = (hands && hands.length >= 2 && openHandsCount >= 2);
-
-  if (is2HandsBothOpen) {
-    gestureLabel = "🖐️🖐️ 2 Tangan Terbuka (Screenshot 3s...)";
-    if (f5HoldScreenshotStart === null) f5HoldScreenshotStart = now;
-    const sisaSnap = 3.0 - (now - f5HoldScreenshotStart);
-
-    // Render screen frame border & retro camera viewfinder grid
-    ctx.save();
-    ctx.strokeStyle = sisaSnap > 1.0 ? "#00e5ff" : "#ff0078";
-    ctx.lineWidth = 6;
-    ctx.setLineDash([18, 12]);
-    ctx.strokeRect(18, 18, cw - 36, ch - 36);
-    ctx.setLineDash([]);
-
-    // Big Countdown Text 3, 2, 1
-    if (sisaSnap > 0) {
-      const countStr = Math.ceil(sisaSnap).toString();
-      const pulseScale = 1.0 + 0.25 * Math.abs(Math.sin(sisaSnap * Math.PI));
-      const fontSize = Math.round(85 * pulseScale);
-
-      ctx.font = `bold ${fontSize}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(0,0,0,0.6)";
-      ctx.fillText(countStr, cw / 2 + 4, ch / 2 + 4);
-      ctx.fillStyle = sisaSnap > 1.0 ? "#00e5ff" : "#ff0078";
-      ctx.shadowColor = "#ffea00";
-      ctx.shadowBlur = 25;
-      ctx.fillText(countStr, cw / 2, ch / 2);
-      ctx.shadowBlur = 0;
-
-      // Label below countdown
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("📸 SCREENSHOT AUTOMATIS 2 TANGAN TERBUKA", cw / 2, ch / 2 + 60);
+  // === 🖐️ TANGAN TERBUKA: HAND TRACKING & FIRE BURST ANIMATION ===
+  if (openHandsCount > 0) {
+    if (!gestureLabel.includes("✏️")) {
+      gestureLabel = "🖐️ Tangan Terbuka (Hand Tracking & Fire Burst)";
     }
+  }
 
-    // Trigger Auto Screenshot when Countdown hits 0
-    if (sisaSnap <= 0) {
-      takeFireSnapshot("2_tangan_terbuka_snap");
-      f5ToastUntil = now + 2.0; // Show toast notification for 2.0s
-      f5HoldScreenshotStart = now + 1.5; // Cooldown offset
-    }
-    ctx.restore();
-  } else {
-    f5HoldScreenshotStart = null;
+  // Draw Glowing Hand Skeleton & Animated Fingertip Pulse Nodes Overlay
+  if (hands && hands.length > 0) {
+    const f5SkeletonPairs = [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+      [0, 5], [5, 6], [6, 7], [7, 8],
+      [5, 9], [9, 10], [10, 11], [11, 12],
+      [9, 13], [13, 14], [14, 15], [15, 16],
+      [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]
+    ];
+
+    hands.forEach(h => {
+      const pts = h.keypoints.map(kp => f5MapPoint(kp, cw, ch, vw, vh));
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 102, 0, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = "#ff6600";
+      ctx.shadowBlur = 10;
+
+      f5SkeletonPairs.forEach(([a, b]) => {
+        if (pts[a] && pts[b]) {
+          ctx.beginPath();
+          ctx.moveTo(pts[a].x, pts[a].y);
+          ctx.lineTo(pts[b].x, pts[b].y);
+          ctx.stroke();
+        }
+      });
+
+      // Animated Glowing Fingertip Nodes
+      [4, 8, 12, 16, 20].forEach((idx, fIdx) => {
+        const pt = pts[idx];
+        if (pt) {
+          const pulseR = 6 + Math.sin(now * 8 + fIdx) * 2;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pulseR, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffcc00";
+          ctx.shadowColor = "#ffaa00";
+          ctx.shadowBlur = 12;
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    });
   }
 
   // Advance physics & render fire
@@ -2367,3 +2373,533 @@ window.setFireShowCamera = setFireShowCamera;
 window.setFireDrawMode = setFireDrawMode;
 window.clearFireTrail = clearFireTrail;
 window.takeFireSnapshot = takeFireSnapshot;
+
+// ==========================================
+// DUAL PLAYER SEPARATION UTILITY (MODE 6 & 7)
+// ==========================================
+function m67SeparatePlayers(hands) {
+  if (!hands || hands.length === 0) {
+    return { p1Hands: [], p2Hands: [] };
+  }
+
+  const handsWithPos = hands.map(h => {
+    const wrist = h.keypoints[0];
+    const screenX = 1 - (wrist.x / (activeVideo ? activeVideo.videoWidth || 960 : 960));
+    return { hand: h, screenX, wrist };
+  });
+
+  handsWithPos.sort((a, b) => a.screenX - b.screenX);
+
+  const p1Hands = [];
+  const p2Hands = [];
+
+  if (handsWithPos.length === 1) {
+    if (handsWithPos[0].screenX <= 0.5) {
+      p1Hands.push(handsWithPos[0].hand);
+    } else {
+      p2Hands.push(handsWithPos[0].hand);
+    }
+  } else {
+    handsWithPos.forEach(item => {
+      if (item.screenX <= 0.5) {
+        p1Hands.push(item.hand);
+      } else {
+        p2Hands.push(item.hand);
+      }
+    });
+
+    if (p1Hands.length === 0 && handsWithPos.length > 0) {
+      p1Hands.push(handsWithPos[0].hand);
+    }
+    if (p2Hands.length === 0 && handsWithPos.length > 1) {
+      p2Hands.push(handsWithPos[handsWithPos.length - 1].hand);
+    }
+  }
+
+  return { p1Hands, p2Hands };
+}
+
+const SKELETON_PAIRS = [
+  [0, 1], [1, 2], [2, 3], [3, 4],
+  [0, 5], [5, 6], [6, 7], [7, 8],
+  [0, 9], [9, 10], [10, 11], [11, 12],
+  [0, 13], [13, 14], [14, 15], [15, 16],
+  [0, 17], [17, 18], [18, 19], [19, 20],
+  [5, 9], [9, 13], [13, 17]
+];
+
+function detectGestureName(hand) {
+  if (!hand || !hand.keypoints) return "UNKNOWN";
+  const fc = f5JariTerbuka(hand);
+  if (fc === 0) return "✊ FIST (Tinju)";
+  if (fc === 1) return "☝️ POINT (Telunjuk)";
+  if (fc === 2) return "✌️ PEACE (2 Jari)";
+  if (fc === 3) return "🤟 THREE FINGERS";
+  if (fc >= 4) return "🖐️ OPEN HAND";
+  return `${fc} FINGERS`;
+}
+
+// ==========================================
+// MODE 6: DUAL VISION — 2 PLAYER HAND TRACKING
+// ==========================================
+function renderMode6(faces, hands) {
+  const canvas = document.getElementById("canvas-mode6");
+  const video = document.getElementById("video-mode6");
+  if (!canvas || !video) return;
+
+  const ctx = canvas.getContext("2d");
+  const vw = video.videoWidth || 960;
+  const vh = video.videoHeight || 540;
+
+  if (canvas.width !== video.clientWidth || canvas.height !== video.clientHeight) {
+    canvas.width = video.clientWidth || 960;
+    canvas.height = video.clientHeight || 540;
+  }
+  const cw = canvas.width;
+  const ch = canvas.height;
+
+  ctx.clearRect(0, 0, cw, ch);
+
+  const { p1Hands, p2Hands } = m67SeparatePlayers(hands);
+
+  const showSkeleton = document.getElementById("chk-m6-skeleton") ? document.getElementById("chk-m6-skeleton").checked : true;
+  const showBBox = document.getElementById("chk-m6-bbox") ? document.getElementById("chk-m6-bbox").checked : true;
+
+  function mapPt(kp) {
+    const scale = Math.max(cw / vw, ch / vh);
+    const offsetX = (cw - vw * scale) / 2;
+    const offsetY = (ch - vh * scale) / 2;
+    const px = cw - (kp.x * scale + offsetX);
+    const py = kp.y * scale + offsetY;
+    return { x: px, y: py };
+  }
+
+  function drawPlayer(playerHands, colorHex, glowHex, playerLabel) {
+    if (!playerHands || playerHands.length === 0) return { gesture: "-", fingers: 0, posStr: "(0, 0)", status: "SEARCHING" };
+
+    let totalFingers = 0;
+    let mainGesture = "-";
+    let firstPos = "(0, 0)";
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    playerHands.forEach((hand, hIdx) => {
+      const fingers = f5JariTerbuka(hand);
+      totalFingers += fingers;
+      if (hIdx === 0) mainGesture = detectGestureName(hand);
+
+      const pts = hand.keypoints.map(kp => mapPt(kp));
+      if (hIdx === 0 && pts[0]) {
+        firstPos = `(${Math.round(pts[0].x)}, ${Math.round(pts[0].y)})`;
+      }
+
+      pts.forEach(pt => {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y > maxY) maxY = pt.y;
+      });
+
+      if (showSkeleton) {
+        ctx.save();
+        ctx.strokeStyle = colorHex;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = glowHex;
+        ctx.shadowBlur = 10;
+
+        SKELETON_PAIRS.forEach(([i, j]) => {
+          if (pts[i] && pts[j]) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.stroke();
+          }
+        });
+
+        pts.forEach((pt, idx) => {
+          const isTip = [4, 8, 12, 16, 20].includes(idx);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, isTip ? 7 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = isTip ? "#ffffff" : colorHex;
+          ctx.fill();
+          if (isTip) {
+            ctx.strokeStyle = colorHex;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+    });
+
+    if (showBBox && minX !== Infinity) {
+      const pad = 20;
+      const bx = Math.max(0, minX - pad);
+      const by = Math.max(0, minY - pad);
+      const bw = Math.min(cw - bx, (maxX - minX) + pad * 2);
+      const bh = Math.min(ch - by, (maxY - minY) + pad * 2);
+
+      ctx.save();
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = glowHex;
+      ctx.shadowBlur = 12;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = colorHex;
+      ctx.fillRect(bx, by - 24, 110, 24);
+      ctx.fillStyle = "#000000";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(playerLabel, bx + 8, by - 7);
+      ctx.restore();
+    }
+
+    return {
+      gesture: mainGesture,
+      fingers: totalFingers,
+      posStr: firstPos,
+      status: "ONLINE ●"
+    };
+  }
+
+  const p1Res = drawPlayer(p1Hands, "#00f0ff", "rgba(0,240,255,0.8)", "PLAYER 1");
+  const p2Res = drawPlayer(p2Hands, "#ff007f", "rgba(255,0,127,0.8)", "PLAYER 2");
+
+  const updateEl = (id, text, color) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = text;
+      if (color) el.style.color = color;
+    }
+  };
+
+  updateEl("res-m6-p1-gesture", p1Res.gesture);
+  updateEl("res-m6-p1-fingers", p1Res.fingers);
+  updateEl("res-m6-p1-hands", p1Hands.length);
+  updateEl("res-m6-p1-pos", p1Res.posStr);
+  updateEl("res-m6-p1-status", p1Res.status, p1Res.status.includes("ONLINE") ? "#00f0ff" : "#888");
+
+  updateEl("res-m6-p2-gesture", p2Res.gesture);
+  updateEl("res-m6-p2-fingers", p2Res.fingers);
+  updateEl("res-m6-p2-hands", p2Hands.length);
+  updateEl("res-m6-p2-pos", p2Res.posStr);
+  updateEl("res-m6-p2-status", p2Res.status, p2Res.status.includes("ONLINE") ? "#ff007f" : "#888");
+}
+
+function takeMode6Snapshot() {
+  const canvas = document.getElementById("canvas-mode6");
+  if (!canvas) return;
+  const link = document.createElement("a");
+  link.download = `dual_vision_${Date.now()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+// ==========================================
+// MODE 7: ENERGY DUEL — 2 PLAYER BATTLE
+// ==========================================
+let m7P1HP = 100;
+let m7P2HP = 100;
+let m7P1Score = 0;
+let m7P2Score = 0;
+let m7Round = 1;
+let m7CollisionRatio = 0.5;
+let m7Particles = [];
+let m7Winner = null;
+let m7ResetTimer = 0;
+
+function resetDuelBattle() {
+  m7P1HP = 100;
+  m7P2HP = 100;
+  m7CollisionRatio = 0.5;
+  m7Particles = [];
+  m7Winner = null;
+  m7ResetTimer = 0;
+
+  const logEl = document.getElementById("m7-duel-action-log");
+  if (logEl) {
+    logEl.textContent = "🔥 SEIMBANG / READY TO CLASH!";
+    logEl.style.color = "#00ff99";
+  }
+}
+
+function takeDuelSnapshot() {
+  const canvas = document.getElementById("canvas-mode7");
+  if (!canvas) return;
+  const link = document.createElement("a");
+  link.download = `energy_duel_${Date.now()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+function renderMode7(faces, hands) {
+  const canvas = document.getElementById("canvas-mode7");
+  const video = document.getElementById("video-mode7");
+  if (!canvas || !video) return;
+
+  const ctx = canvas.getContext("2d");
+  const vw = video.videoWidth || 960;
+  const vh = video.videoHeight || 540;
+
+  if (canvas.width !== video.clientWidth || canvas.height !== video.clientHeight) {
+    canvas.width = video.clientWidth || 960;
+    canvas.height = video.clientHeight || 540;
+  }
+  const cw = canvas.width;
+  const ch = canvas.height;
+
+  ctx.clearRect(0, 0, cw, ch);
+
+  const { p1Hands, p2Hands } = m67SeparatePlayers(hands);
+
+  function mapPt(kp) {
+    const scale = Math.max(cw / vw, ch / vh);
+    const offsetX = (cw - vw * scale) / 2;
+    const offsetY = (ch - vh * scale) / 2;
+    return { x: cw - (kp.x * scale + offsetX), y: kp.y * scale + offsetY };
+  }
+
+  let p1Pos = null, p1Gesture = "NONE";
+  let p2Pos = null, p2Gesture = "NONE";
+
+  if (p1Hands.length > 0 && p1Hands[0].keypoints) {
+    const pt = mapPt(p1Hands[0].keypoints[9]);
+    p1Pos = pt;
+    p1Gesture = detectGestureName(p1Hands[0]);
+  }
+
+  if (p2Hands.length > 0 && p2Hands[0].keypoints) {
+    const pt = mapPt(p2Hands[0].keypoints[9]);
+    p2Pos = pt;
+    p2Gesture = detectGestureName(p2Hands[0]);
+  }
+
+  const now = performance.now() / 1000;
+
+  if (m7Winner) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowBlur = 20;
+
+    if (m7Winner === "P1") {
+      ctx.fillStyle = "#00f0ff";
+      ctx.shadowColor = "#00f0ff";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText("🏆 PLAYER 1 VICTORIOUS!", cw / 2, ch / 2 - 20);
+    } else {
+      ctx.fillStyle = "#ff007f";
+      ctx.shadowColor = "#ff007f";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText("🏆 PLAYER 2 VICTORIOUS!", cw / 2, ch / 2 - 20);
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "18px sans-serif";
+    const timeLeft = Math.max(0, Math.ceil(m7ResetTimer - now));
+    ctx.fillText(`Round baru dalam ${timeLeft}s...`, cw / 2, ch / 2 + 30);
+    ctx.restore();
+
+    if (now >= m7ResetTimer) {
+      m7Round++;
+      resetDuelBattle();
+    }
+    return;
+  }
+
+  let actionLogText = "🔥 READY TO CLASH!";
+  let actionLogColor = "#00ff99";
+
+  if (p1Pos || p2Pos) {
+    let p1Pushes = 0, p1Shields = false;
+    if (p1Gesture.includes("FIST")) {
+      m7P1HP = Math.min(100, m7P1HP + 0.15);
+      actionLogText = "⚡ P1 CHARGING ENERGY!";
+      actionLogColor = "#00f0ff";
+    } else if (p1Gesture.includes("OPEN")) {
+      p1Pushes = 0.006;
+      actionLogText = "💥 P1 ENERGY BLAST!";
+      actionLogColor = "#00f0ff";
+    } else if (p1Gesture.includes("POINT")) {
+      p1Pushes = 0.012;
+      actionLogText = "🎯 P1 LASER BEAM!";
+      actionLogColor = "#00f0ff";
+    } else if (p1Gesture.includes("PEACE")) {
+      p1Shields = true;
+      actionLogText = "🛡️ P1 SHIELD DEFENSE!";
+      actionLogColor = "#00f0ff";
+    }
+
+    let p2Pushes = 0, p2Shields = false;
+    if (p2Gesture.includes("FIST")) {
+      m7P2HP = Math.min(100, m7P2HP + 0.15);
+      actionLogText = "⚡ P2 CHARGING ENERGY!";
+      actionLogColor = "#ff007f";
+    } else if (p2Gesture.includes("OPEN")) {
+      p2Pushes = 0.006;
+      actionLogText = "💥 P2 ENERGY BLAST!";
+      actionLogColor = "#ff007f";
+    } else if (p2Gesture.includes("POINT")) {
+      p2Pushes = 0.012;
+      actionLogText = "🎯 P2 LASER BEAM!";
+      actionLogColor = "#ff007f";
+    } else if (p2Gesture.includes("PEACE")) {
+      p2Shields = true;
+      actionLogText = "🛡️ P2 SHIELD DEFENSE!";
+      actionLogColor = "#ff007f";
+    }
+
+    if (p1Pos && p2Pos) {
+      if (p1Pushes > 0 && p2Shields) p1Pushes *= 0.2;
+      if (p2Pushes > 0 && p1Shields) p2Pushes *= 0.2;
+
+      m7CollisionRatio += (p1Pushes - p2Pushes);
+      m7CollisionRatio = Math.max(0.1, Math.min(0.9, m7CollisionRatio));
+
+      if (m7CollisionRatio > 0.75 && !p2Shields) {
+        m7P2HP = Math.max(0, m7P2HP - (p1Pushes * 35));
+      }
+      if (m7CollisionRatio < 0.25 && !p1Shields) {
+        m7P1HP = Math.max(0, m7P1HP - (p2Pushes * 35));
+      }
+    }
+  }
+
+  if (m7P1HP <= 0) {
+    m7Winner = "P2";
+    m7P2Score++;
+    m7ResetTimer = now + 3.0;
+  } else if (m7P2HP <= 0) {
+    m7Winner = "P1";
+    m7P1Score++;
+    m7ResetTimer = now + 3.0;
+  }
+
+  const defaultP1 = { x: cw * 0.2, y: ch * 0.5 };
+  const defaultP2 = { x: cw * 0.8, y: ch * 0.5 };
+  const pos1 = p1Pos || defaultP1;
+  const pos2 = p2Pos || defaultP2;
+
+  const cx = pos1.x + (pos2.x - pos1.x) * m7CollisionRatio;
+  const cy = pos1.y + (pos2.y - pos1.y) * m7CollisionRatio;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(pos1.x, pos1.y, 35, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
+  ctx.shadowColor = "#00f0ff";
+  ctx.shadowBlur = 25;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(pos2.x, pos2.y, 35, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 0, 127, 0.35)";
+  ctx.shadowColor = "#ff007f";
+  ctx.shadowBlur = 25;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(pos1.x, pos1.y, pos2.x, pos2.y);
+  grad.addColorStop(0, "#00f0ff");
+  grad.addColorStop(m7CollisionRatio, "#ffffff");
+  grad.addColorStop(1, "#ff007f");
+
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 14;
+  ctx.shadowColor = "#ffffff";
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.moveTo(pos1.x, pos1.y);
+  ctx.lineTo(pos2.x, pos2.y);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(pos1.x, pos1.y);
+  const steps = 8;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const lx = pos1.x + (pos2.x - pos1.x) * t;
+    const ly = pos1.y + (pos2.y - pos1.y) * t + (Math.random() - 0.5) * 24;
+    ctx.lineTo(lx, ly);
+  }
+  ctx.lineTo(pos2.x, pos2.y);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28 + Math.random() * 8, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "#ffcc00";
+  ctx.shadowBlur = 30;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 45, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255, 204, 0, 0.7)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  for (let i = 0; i < 4; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 3 + Math.random() * 6;
+    m7Particles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 1.0,
+      color: Math.random() > 0.5 ? "#00f0ff" : "#ff007f"
+    });
+  }
+
+  ctx.save();
+  for (let i = m7Particles.length - 1; i >= 0; i--) {
+    const p = m7Particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.04;
+    if (p.life <= 0) {
+      m7Particles.splice(i, 1);
+      continue;
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.life * 4, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  const p1Bar = document.getElementById("m7-p1-hp-bar");
+  const p1Txt = document.getElementById("m7-p1-hp-text");
+  const p2Bar = document.getElementById("m7-p2-hp-bar");
+  const p2Txt = document.getElementById("m7-p2-hp-text");
+  const scoreTxt = document.getElementById("m7-score-badge");
+  const roundTxt = document.getElementById("m7-round-badge");
+  const logEl = document.getElementById("m7-duel-action-log");
+
+  if (p1Bar) p1Bar.style.width = Math.round(m7P1HP) + "%";
+  if (p1Txt) p1Txt.textContent = Math.round(m7P1HP) + "%";
+  if (p2Bar) p2Bar.style.width = Math.round(m7P2HP) + "%";
+  if (p2Txt) p2Txt.textContent = Math.round(m7P2HP) + "%";
+  if (scoreTxt) scoreTxt.textContent = `${m7P1Score} - ${m7P2Score}`;
+  if (roundTxt) roundTxt.textContent = `ROUND ${m7Round}`;
+  if (logEl) {
+    logEl.textContent = actionLogText;
+    logEl.style.color = actionLogColor;
+  }
+}
+
+window.takeMode6Snapshot = takeMode6Snapshot;
+window.resetDuelBattle = resetDuelBattle;
+window.takeDuelSnapshot = takeDuelSnapshot;

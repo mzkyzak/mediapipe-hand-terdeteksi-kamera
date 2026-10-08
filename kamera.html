@@ -53,6 +53,12 @@
       <button id="tab-mode5" class="tab-btn" onclick="switchMode('mode5')">
         <span>🔥</span> Mode 5: Api Tangan
       </button>
+      <button id="tab-mode6" class="tab-btn" onclick="switchMode('mode6')">
+        <span>👥</span> Mode 6: Dual Vision
+      </button>
+      <button id="tab-mode7" class="tab-btn" onclick="switchMode('mode7')">
+        <span>⚡</span> Mode 7: Energy Duel
+      </button>
     </nav>
   </header>
 
@@ -439,8 +445,8 @@
           <div class="name-edit-header"><span>🔥 Panduan Gestur & Fitur Spesial</span></div>
           <div class="feature-info-box">
             <p><strong>☝️ 1 Jari (Telunjuk):</strong> Tahan 1 Jari selama 3 Detik → <strong>✏️ Mode Nulis Design / Melukis Aktif!</strong></p>
-            <p><strong>🖐️🖐️ 2 Tangan Terbuka (4/5 Jari):</strong> Tahan 2 tangan terbuka 3 detik → <strong>📸 SCREENSHOT OTOMATIS (3, 2, 1)!</strong></p>
-            <p><strong>✌️ 2-3 Jari:</strong> Api Ganda / Triple di ujung jari.</p>
+            <p><strong>🖐️ 4/5 Jari (Tangan Terbuka):</strong> <strong>Hand Tracking & Ledakan Partikel Api Animasi!</strong></p>
+            <p><strong>✌️ 2-3 Jari:</strong> Nyala Api Ganda / Triple di Ujung Jari.</p>
             <p><strong>👊 Tinju:</strong> Api Padam Total.</p>
           </div>
         </div>
@@ -472,6 +478,164 @@
           <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);">
             <input type="checkbox" id="chk-fire-camera" checked onchange="setFireShowCamera(this.checked)" style="cursor:pointer;width:14px;height:14px;accent-color:#ff6600;">
             <label for="chk-fire-camera" style="cursor:pointer;">Tampilkan Kamera (Mirror)</label>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- PAGE 6: Dual Vision (2 Player Hand Tracking) -->
+  <main id="page-mode6" class="page-view">
+    <div class="mode1-layout">
+      <div class="video-box-main" style="position:relative;">
+        <video id="video-mode6" autoplay muted playsinline style="position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:0;"></video>
+        <canvas id="canvas-mode6" style="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;"></canvas>
+      </div>
+
+      <aside class="results-sidebar" style="overflow-y:auto;">
+        <div class="sidebar-header">
+          <h2>👥 Dual Vision (2 Player Tracking)</h2>
+        </div>
+
+        <!-- PLAYER 1 CARD (CYAN) -->
+        <div class="p1-card-panel" style="background:rgba(0, 240, 255, 0.08);border:1px solid #00f0ff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 0 15px rgba(0,240,255,0.2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:700;color:#00f0ff;font-size:0.95rem;display:flex;align-items:center;gap:6px;">
+              <span>👤</span> PLAYER 1 (CYAN)
+            </span>
+            <span id="res-m6-p1-status" class="val-badge" style="background:rgba(0,240,255,0.2);color:#00f0ff;padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">SEARCHING</span>
+          </div>
+          <div class="res-grid" style="grid-template-columns:1fr 1fr;gap:6px;">
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Gestur</span>
+              <span id="res-m6-p1-gesture" class="val" style="color:#00f0ff;font-size:0.85rem;">-</span>
+            </div>
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Jari Buka</span>
+              <span id="res-m6-p1-fingers" class="val" style="color:#fff;font-size:0.85rem;">0</span>
+            </div>
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Jumlah Tangan</span>
+              <span id="res-m6-p1-hands" class="val" style="color:#fff;font-size:0.85rem;">0</span>
+            </div>
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Posisi Wrist</span>
+              <span id="res-m6-p1-pos" class="val" style="color:#00f0ff;font-size:0.75rem;">(0, 0)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLAYER 2 CARD (MAGENTA) -->
+        <div class="p2-card-panel" style="background:rgba(255, 0, 127, 0.08);border:1px solid #ff007f;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 0 15px rgba(255,0,127,0.2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:700;color:#ff007f;font-size:0.95rem;display:flex;align-items:center;gap:6px;">
+              <span>👤</span> PLAYER 2 (MAGENTA)
+            </span>
+            <span id="res-m6-p2-status" class="val-badge" style="background:rgba(255,0,127,0.2);color:#ff007f;padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">SEARCHING</span>
+          </div>
+          <div class="res-grid" style="grid-template-columns:1fr 1fr;gap:6px;">
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Gestur</span>
+              <span id="res-m6-p2-gesture" class="val" style="color:#ff007f;font-size:0.85rem;">-</span>
+            </div>
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Jari Buka</span>
+              <span id="res-m6-p2-fingers" class="val" style="color:#fff;font-size:0.85rem;">0</span>
+            </div>
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Jumlah Tangan</span>
+              <span id="res-m6-p2-hands" class="val" style="color:#fff;font-size:0.85rem;">0</span>
+            </div>
+            <div class="res-card" style="padding:6px 8px;">
+              <span class="label" style="font-size:0.7rem;">Posisi Wrist</span>
+              <span id="res-m6-p2-pos" class="val" style="color:#ff007f;font-size:0.75rem;">(0, 0)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACKING CONTROLS -->
+        <div class="name-edit-panel">
+          <div class="name-edit-header"><span>⚙️ Kontrol Dual Tracking</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+            <label style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chk-m6-skeleton" checked style="accent-color:#00f0ff;"> Tampilkan Skeleton & Sendi
+            </label>
+            <label style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chk-m6-bbox" checked style="accent-color:#ff007f;"> Tampilkan Bounding Box Player
+            </label>
+            <button onclick="takeMode6Snapshot()" style="margin-top:4px;background:linear-gradient(135deg, rgba(0,240,255,0.2), rgba(255,0,127,0.2));border:1px solid #00f0ff;color:#fff;border-radius:6px;padding:8px;font-size:0.8rem;cursor:pointer;font-weight:600;">📸 Foto Dual Tracking</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- PAGE 7: Energy Duel (2 Player Interactive Hand Duel) -->
+  <main id="page-mode7" class="page-view">
+    <div class="mode1-layout">
+      <div class="video-box-main" style="position:relative;">
+        <video id="video-mode7" autoplay muted playsinline style="position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:0;"></video>
+        <canvas id="canvas-mode7" style="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;"></canvas>
+
+        <!-- FLOATING HP BARS TOP HUD -->
+        <div style="position:absolute;top:12px;left:12px;right:12px;z-index:10;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.65);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:8px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+          <!-- P1 HP -->
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:3px;color:#00f0ff;">
+              <span>🔵 PLAYER 1</span>
+              <span id="m7-p1-hp-text">100%</span>
+            </div>
+            <div style="width:100%;height:12px;background:rgba(0,0,0,0.5);border:1px solid #00f0ff;border-radius:6px;overflow:hidden;box-shadow:0 0 8px rgba(0,240,255,0.4);">
+              <div id="m7-p1-hp-bar" style="width:100%;height:100%;background:linear-gradient(90deg, #0066ff, #00f0ff);transition:width 0.15s ease;"></div>
+            </div>
+          </div>
+
+          <!-- VS SCORE BADGE -->
+          <div style="text-align:center;padding:0 8px;">
+            <div style="font-size:0.65rem;color:#ffcc00;letter-spacing:1px;font-weight:800;text-transform:uppercase;" id="m7-round-badge">ROUND 1</div>
+            <div style="font-size:1.1rem;font-weight:900;color:#fff;font-family:monospace;" id="m7-score-badge">0 - 0</div>
+          </div>
+
+          <!-- P2 HP -->
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:3px;color:#ff007f;">
+              <span id="m7-p2-hp-text">100%</span>
+              <span>PLAYER 2 🔴</span>
+            </div>
+            <div style="width:100%;height:12px;background:rgba(0,0,0,0.5);border:1px solid #ff007f;border-radius:6px;overflow:hidden;box-shadow:0 0 8px rgba(255,0,127,0.4);">
+              <div id="m7-p2-hp-bar" style="width:100%;height:100%;background:linear-gradient(90deg, #ff007f, #ff55aa);float:right;transition:width 0.15s ease;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="results-sidebar" style="overflow-y:auto;">
+        <div class="sidebar-header">
+          <h2>⚡ Energy Duel 2-Player</h2>
+        </div>
+
+        <div class="name-edit-panel">
+          <div class="name-edit-header"><span>⚔️ Status Pertarungan Live</span></div>
+          <div id="m7-duel-action-log" style="font-size:0.82rem;font-weight:700;color:#00ff99;text-align:center;padding:8px;background:rgba(0,255,153,0.1);border:1px solid #00ff99;border-radius:8px;margin-top:6px;">
+            🔥 SEIMBANG / READY TO CLASH!
+          </div>
+        </div>
+
+        <div class="name-edit-panel" style="margin-top:8px;">
+          <div class="name-edit-header"><span>📜 Jurus Gestur Tangan</span></div>
+          <div class="feature-info-box" style="font-size:0.78rem;">
+            <p>✊ <strong>Tinju (Fist):</strong> Charge Energy (+HP Aura & Nyala Intensi)</p>
+            <p>🖐️ <strong>Tangan Buka (Open):</strong> Energy Blast (Dorong Benturan Energi)</p>
+            <p>☝️ <strong>Telunjuk (Point):</strong> Energy Laser Beam (Tembakan Laser)</p>
+            <p>✌️ <strong>Peace (2 Jari):</strong> Energy Shield (Perisai Penahan)</p>
+          </div>
+        </div>
+
+        <div class="name-edit-panel" style="margin-top:8px;">
+          <div class="name-edit-header"><span>🎮 Kontrol Arena Duel</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+            <button onclick="resetDuelBattle()" style="background:linear-gradient(135deg, #ff007f, #00f0ff);border:none;color:#fff;border-radius:6px;padding:8px;font-size:0.8rem;cursor:pointer;font-weight:700;box-shadow:0 0 10px rgba(0,240,255,0.4);">🔄 Reset Pertandingan</button>
+            <button onclick="takeDuelSnapshot()" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:6px;padding:8px;font-size:0.8rem;cursor:pointer;font-weight:600;">📸 Capture Duel Highlight</button>
           </div>
         </div>
       </aside>
@@ -525,6 +689,19 @@
           • <strong>👊 Tinju (0 Jari):</strong> Api padam total — tidak ada partikel.<br>
           • <strong>💨 Velocity Burst:</strong> Makin cepat gerakan tangan → api makin besar & turbulent!<br>
           • <strong>⚙️ 3-Buffer Rendering:</strong> Outer glow (LUT gradient), hot core (white-yellow inti), smoke trail (asap). Physics: lift (API_ANGKAT), neck attraction (API_LEHER), noise turbulence (DERAU_X/Y), heat (API_PANAS_ANGKAT).</p>
+
+          <p><strong>👥 Mode 6: Dual Vision (2 Player Independent Hand Tracking)</strong><br>
+          • <strong>🔵 Player 1 (Cyan):</strong> Mendeteksi tangan pemain 1 dengan warna Cyan neon.<br>
+          • <strong>🔴 Player 2 (Magenta):</strong> Mendeteksi tangan pemain 2 dengan warna Magenta neon.<br>
+          • <strong>📊 Statistik Terpisah:</strong> Menampilkan gestur, jari terbuka, jumlah tangan, koordinat wrist, & status tracking independen.</p>
+
+          <p><strong>⚡ Mode 7: Energy Duel (2 Player Interactive Battle Game)</strong><br>
+          • <strong>⚔️ Pertarungan Real-Time:</strong> Dua pemain berhadapan di kamera dengan aura energi di tangan.<br>
+          • <strong>⚡ Energy Beam & Collision:</strong> Menghubungkan laser energi antara P1 dan P2 dengan ledakan benturan di tengah.<br>
+          • <strong>✊ Tinju (Fist):</strong> Charge HP & aura energi.<br>
+          • <strong>🖐️ Tangan Buka (Open):</strong> Energy Blast (Mendorong benturan energi ke lawan).<br>
+          • <strong>☝️ Telunjuk (Point):</strong> Energy Laser Beam (Tembakan laser presisi).<br>
+          • <strong>✌️ Peace (2 Jari):</strong> Energy Shield (Perisai pelindung serangan).</p>
         </div>
 
         <div class="guide-section">
