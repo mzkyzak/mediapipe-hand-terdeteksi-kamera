@@ -1,4 +1,4 @@
-# 🖐️ MediaPipe Hand Tracking 
+# 🖐️ MediaPipe Hand Tracking & AI Vision Suite Modern
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-HandPose%20%26%20BlazeFace-00F0FF?logo=google&logoColor=white)](https://google.github.io/mediapipe/)
@@ -20,13 +20,23 @@ Aplikasi **AI Computer Vision & Hand Gesture Recognition** modern berbasis web y
 | **Mode 3: NovaSpark 3D Particles** | **Mode 4: RetroLens Portal Filters** |
 | :---: | :---: |
 | ![Mode 3 Preview](https://img.shields.io/badge/Mode_3-NovaSpark_3D_Particles-00FF99?style=for-the-badge) | ![Mode 4 Preview](https://img.shields.io/badge/Mode_4-RetroLens_3D_Portal-A855F7?style=for-the-badge) |
-| *6 Bentuk Partikel 3D interaktif mengikuti titik koordinat tangan* | *11 Filter Retro + Portal Polygon Visual + Music Auto-Sync* |
+| *16 Bentuk Partikel 3D interaktif mengikuti titik koordinat tangan* | *11 Filter Retro + Portal Polygon Visual + Music Auto-Sync* |
+
+| **Mode 5: Api Tangan (FireHand)** | **Mode 6: Dual Vision (2 Player)** |
+| :---: | :---: |
+| ![Mode 5 Preview](https://img.shields.io/badge/Mode_5-Api_Tangan_FireHand-FF6600?style=for-the-badge) | ![Mode 6 Preview](https://img.shields.io/badge/Mode_6-Dual_Vision_Tracking-00F0FF?style=for-the-badge) |
+| *Simulasi partikel api 3-buffer + Mode Nulis Design 1 Jari* | *Tracking 2 Pemain independen (Cyan vs Magenta)* |
+
+| **Mode 7: Energy Duel (Battle)** | **Mode 8: Trend Efek Gestur** |
+| :---: | :---: |
+| ![Mode 7 Preview](https://img.shields.io/badge/Mode_7-Energy_Duel_2P-FF007F?style=for-the-badge) | ![Mode 8 Preview](https://img.shields.io/badge/Mode_8-Trend_Efek_Gestur-FFCC00?style=for-the-badge) |
+| *Pertarungan laser energi & collision core 2 pemain real-time* | *Efek Badai Petir (Kepal), Hujan, Love Imut, & Disko Laser* |
 
 ---
 
 ## ✨ Fitur-Fitur Unggulan
 
-### 🎮 4 Mode Gestur Tangan & AI Utama
+### 🎮 8 Mode Gestur Tangan & AI Utama
 
 #### 1️⃣ Mode 1: Panggil Nama & TTS Voice Custom
 * **Counting Jari Presisi**: Mendeteksi gestur tinju 👊 (0 jari) hingga telapak terbuka 🖐️ (5 jari).
@@ -64,7 +74,38 @@ Aplikasi **AI Computer Vision & Hand Gesture Recognition** modern berbasis web y
 * **Keyboard Shortcuts & Snapshot**:
   - Tekan `N`: Next Filter Retro.
   - Tekan `P`: Previous Filter Retro.
+  - Tekan `C`: Toggle Mode 3D Mesh / 2D Quad.
   - Tekan `S`: Take Snapshot HD (Unduh foto hasil filter otomatis).
+
+#### 5️⃣ Mode 5: Api Tangan (FireHand Particle Engine)
+* **Simulasi Api 3-Buffer Real-Time**: Outer glow (LUT gradient), hot core (white-yellow inti), dan smoke trail dengan fisika lift, neck attraction, & noise turbulence.
+* **☝️ 1 Jari (Telunjuk — Tahan 3 Detik)**: Mengaktifkan **Mode Nulis Design / Melukis di Udara** dengan jejak api bercahaya.
+* **🖐️ 4/5 Jari (Tangan Terbuka)**: Hand Tracking skeleton oranye neon + node denyut pulsa & ledakan partikel api di semua ujung jari.
+* **✌️ 2-3 Jari**: Api Ganda / Triple di ujung jari.
+* **👊 Tinju (0 Jari)**: Api padam total.
+* **Kontrol**: Slider Intensitas & Ukuran Api, toggle kamera mirror, tombol `🧹 Hapus Tulisan` (atau tombol <kbd>C</kbd>), dan `📸 Foto Manual` (atau tombol <kbd>S</kbd>).
+
+#### 6️⃣ Mode 6: Dual Vision (2 Player Hand Tracking)
+* **Pemisahan 2 Pemain Independen**:
+  - 🔵 **Player 1 (Cyan)** di sisi kiri kamera.
+  - 🔴 **Player 2 (Magenta)** di sisi kanan kamera.
+* **Visual & Statistik Terpisah**: Skeleton + Bounding Box per pemain, gestur aktif, jumlah jari terbuka, jumlah tangan, koordinat wrist $(X, Y)$, dan status `ONLINE ●` / `SEARCHING`.
+
+#### 7️⃣ Mode 7: Energy Duel (2 Player Interactive Battle)
+* **Energy Beam & Collision Core**: Menghubungkan tangan Player 1 dan Player 2 dengan aliran plasma, petir zig-zag, dan ledakan partikel di titik benturan.
+* **Jurus Gestur**:
+  - ✊ **Tinju (Fist)**: *Charge Energy* (+HP & aura).
+  - 🖐️ **Tangan Buka (Open)**: *Energy Blast* (dorong benturan ke arah lawan).
+  - ☝️ **Telunjuk (Point)**: *Energy Laser Beam* (serangan laser cepat).
+  - ✌️ **Peace (2 Jari)**: *Energy Shield* (menahan 80% dorongan serangan).
+* **Sistem Ronde & HP HUD**: Bar HP mengambang, skor ronde otomatis, pengumuman pemenang, serta tombol Reset & Capture Highlight.
+
+#### 8️⃣ Mode 8: Trend Efek Gestur (Badai Petir, Hujan, Love, Disko)
+* **✊ Tangan Kepal (Merdeka) → ⛈️ Badai Petir**: Langit mendung gelap, hujan deras berangin, sambaran petir bercabang dengan efek glow, serta kilatan cahaya petir (*thunder flash*).
+* **👎 Jempol ke Bawah → 🌧️ Hujan**: Suasana mendung biru dengan rintik hujan miring.
+* **🫰 Finger Heart / 🫶 Love 2 Tangan → 💖 Love Imut**: Partikel hati pastel berwajah imut + *sparkle* berkelap-kelip & hati besar berdenyut di atas tangan.
+* **🤘 Rock / Metal → 🪩 Disko + Laser**: Bola disko di atas layar, 6 sorot lampu warna-warni berayun, laser disko, kilauan, dan *strobe beat*.
+* **Stabilitas & Kontrol**: Smoothing *history* 6 frame agar gestur stabil, dukungan 2 tangan (`2x` kekuatan efek), tombol *override* efek manual di sidebar, toggle skeleton, dan snapshot.
 
 ---
 
@@ -74,7 +115,8 @@ Aplikasi **AI Computer Vision & Hand Gesture Recognition** modern berbasis web y
 | :---: | :--- | :---: |
 | <kbd>N</kbd> | Pindah ke **Filter Retro Selanjutnya** | Mode 4 |
 | <kbd>P</kbd> | Pindah ke **Filter Retro Sebelumnya** | Mode 4 |
-| <kbd>S</kbd> | Tangkap & Unduh Foto **Snapshot HD (.png)** | Mode 4 |
+| <kbd>C</kbd> | Toggle **3D Mesh / 2D Quad** (Mode 4) atau **Hapus Tulisan** (Mode 5) | Mode 4 & 5 |
+| <kbd>S</kbd> | Tangkap & Unduh Foto **Snapshot HD (.png)** | Mode 4 & 5 |
 
 ---
 
@@ -94,7 +136,7 @@ Aplikasi **AI Computer Vision & Hand Gesture Recognition** modern berbasis web y
 ```text
 mediapipe-hand-terdeteksi-kamera/
 ├── 📄 index.html          # Halaman Landing Page / Login Authentication
-├── 📄 kamera.html         # Workspace Utama (Dashboard 4 Mode Tracking)
+├── 📄 kamera.html         # Workspace Utama (Dashboard 8 Mode Tracking)
 ├── 📄 script.js           # Engine Utama MediaPipe, Logic Audio, TTS, & Render Canvas
 ├── 📄 style.css           # Styling Theme Neon Glassmorphism Modern
 ├── 📄 particles.js        # Background Particle Animation pada Halaman Login
@@ -139,6 +181,17 @@ mediapipe-hand-terdeteksi-kamera/
 
 ---
 
+## 🔐 Credential Default Login
+
+Saat pertama kali membuka `index.html`, Anda akan disajikan pintu masuk autentikasi login:
+
+* **Username**: `mzkyzak`
+* **Password**: `2008`
+
+*(Credential ini dapat diubah di bagian Javascript pada file `index.html`)*.
+
+---
+
 ## ⚙️ Kustomisasi & Pengaturan
 
 ### 1️⃣ Mengubah Nama Suara TTS (Mode 1)
@@ -155,6 +208,13 @@ Nama panggilan dapat diubah langsung melalui **Sidebar Panel Mode 1** di web sec
      5: "Taufiq" // Ubah nama default 5 jari di sini
    };
    ```
+
+### 2️⃣ Mengganti File Musik Mode 2 & Mode 4
+* Mode 2 menggunakan file `photo_blur.mp3` di folder root.
+* Mode 4 menggunakan file `Hand_Tracking.mp3` di folder root.
+* Cukup ganti file `.mp3` tersebut dengan lagu pilihan Anda (pastikan nama file tetap sama).
+
+---
 
 ## 📜 Lisensi
 

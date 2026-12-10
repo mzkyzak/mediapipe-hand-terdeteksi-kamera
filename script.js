@@ -89,6 +89,7 @@ async function initCamera() {
     const v5 = document.getElementById("video-mode5");
     const v6 = document.getElementById("video-mode6");
     const v7 = document.getElementById("video-mode7");
+    const v8 = document.getElementById("video-mode8");
 
     if (v1) v1.srcObject = mediaStream;
     if (v2) v2.srcObject = mediaStream;
@@ -97,6 +98,7 @@ async function initCamera() {
     if (v5) v5.srcObject = mediaStream;
     if (v6) v6.srcObject = mediaStream;
     if (v7) v7.srcObject = mediaStream;
+    if (v8) v8.srcObject = mediaStream;
 
     return true;
   } catch (err) {
@@ -151,6 +153,9 @@ async function processFrame() {
   if (currentMode === "mode3") activeVideo = document.getElementById("video-mode3");
   if (currentMode === "mode4") activeVideo = document.getElementById("video-mode4");
   if (currentMode === "mode5") activeVideo = document.getElementById("video-mode5");
+  if (currentMode === "mode6") activeVideo = document.getElementById("video-mode6");
+  if (currentMode === "mode7") activeVideo = document.getElementById("video-mode7");
+  if (currentMode === "mode8") activeVideo = document.getElementById("video-mode8");
 
   let faces = [];
   let hands = [];
@@ -179,6 +184,8 @@ async function processFrame() {
     renderMode6(faces, hands);
   } else if (currentMode === "mode7") {
     renderMode7(faces, hands);
+  } else if (currentMode === "mode8") {
+    renderMode8(faces, hands, activeVideo);
   }
 
   requestAnimationFrame(processFrame);
@@ -1621,6 +1628,10 @@ function switchMode(mode) {
     const v7 = document.getElementById("video-mode7");
     if (v7 && !v7.srcObject) v7.srcObject = mediaStream;
   }
+  if (mode === "mode8" && mediaStream) {
+    const v8 = document.getElementById("video-mode8");
+    if (v8 && !v8.srcObject) v8.srcObject = mediaStream;
+  }
 }
 
 // Toggle Guide Modal (Kiri Atas Header)
@@ -1687,6 +1698,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (tabMode6) tabMode6.addEventListener("click", () => switchMode("mode6"));
   const tabMode7 = document.getElementById("tab-mode7");
   if (tabMode7) tabMode7.addEventListener("click", () => switchMode("mode7"));
+  const tabMode8 = document.getElementById("tab-mode8");
+  if (tabMode8) tabMode8.addEventListener("click", () => switchMode("mode8"));
 
   // Connect video-mode4 at start
   if (mediaStream) {
@@ -2776,7 +2789,7 @@ function renderMode7(faces, hands) {
     m7P1Score++;
     m7ResetTimer = now + 3.0;
   }
-
+  // SEKARANG MODE 8 YANG LAGI VIRAL
   const defaultP1 = { x: cw * 0.2, y: ch * 0.5 };
   const defaultP2 = { x: cw * 0.8, y: ch * 0.5 };
   const pos1 = p1Pos || defaultP1;
@@ -2903,3 +2916,713 @@ function renderMode7(faces, hands) {
 window.takeMode6Snapshot = takeMode6Snapshot;
 window.resetDuelBattle = resetDuelBattle;
 window.takeDuelSnapshot = takeDuelSnapshot;
+
+// ==========================================
+// MODE 8: TREND EFEK GESTUR (BADAI PETIR, HUJAN, LOVE, DISKO)
+// ==========================================
+let m8_history = [];
+let m8_lastSeen = { rain: 0, storm: 0, love: 0, disco: 0 };
+let m8_power = { rain: 1, storm: 1, love: 1, disco: 1 };
+let m8_override = null;
+
+// Rain & Storm state
+let m8_rainDrops = [];
+let m8_stormIntensity = 0;
+let m8_nextBolt = 0;
+let m8_bolt = null;
+let m8_boltTime = -10;
+let m8_wasStormActive = false;
+
+// Love state
+let m8_hearts = [];
+let m8_spawnTick = 0;
+const M8_HEART_PALETTE = [
+  { fill: "rgb(255, 182, 203)", outline: "rgb(230, 100, 140)" },
+  { fill: "rgb(255, 140, 180)", outline: "rgb(220, 70, 120)" },
+  { fill: "rgb(255, 190, 230)", outline: "rgb(230, 110, 170)" },
+  { fill: "rgb(255, 205, 190)", outline: "rgb(235, 135, 120)" },
+  { fill: "rgb(255, 170, 210)", outline: "rgb(225, 90, 150)" }
+];
+
+// Disco state
+let m8_discoIntensity = 0;
+const M8_LASER_COLORS = [
+  "rgb(0, 255, 0)",
+  "rgb(255, 0, 0)",
+  "rgb(0, 255, 255)",
+  "rgb(255, 0, 255)",
+  "rgb(255, 255, 0)"
+];
+
+function m8_hsvToRgb(h, s, v) {
+  const i = Math.floor(h * 6);
+  const f = h * 6 - i;
+  const p = v * (1 - s);
+  const q = v * (1 - f * s);
+  const t = v * (1 - (1 - f) * s);
+  let r, g, b;
+  switch (i % 6) {
+    case 0: r = v; g = t; b = p; break;
+    case 1: r = q; g = v; b = p; break;
+    case 2: r = p; g = v; b = t; break;
+    case 3: r = p; g = q; b = v; break;
+    case 4: r = t; g = p; b = v; break;
+    case 5: r = v; g = p; b = q; break;
+  }
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+function m8_dist(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function m8_handSize(pts) {
+  return m8_dist(pts[0], pts[9]) + 1e-6;
+}
+
+function m8_fingerExtended(pts, tip, pip) {
+  return m8_dist(pts[tip], pts[0]) > m8_dist(pts[pip], pts[0]) * 1.05;
+}
+
+function m8_handState(pts) {
+  const pinkyMcp = pts[17];
+  const thumb = m8_dist(pts[4], pinkyMcp) > m8_dist(pts[3], pinkyMcp) * 1.05;
+  return {
+    thumb,
+    index: m8_fingerExtended(pts, 8, 6),
+    middle: m8_fingerExtended(pts, 12, 10),
+    ring: m8_fingerExtended(pts, 16, 14),
+    pinky: m8_fingerExtended(pts, 20, 18)
+  };
+}
+
+function m8_isRock(pts) {
+  const s = m8_handState(pts);
+  return s.index && s.pinky && !s.middle && !s.ring;
+}
+
+function m8_isThumbsDown(pts) {
+  const s = m8_handState(pts);
+  const folded = !(s.index || s.middle || s.ring || s.pinky);
+  const thumbTipY = pts[4].y;
+  const lowestOther = Math.max(pts[0].y, pts[5].y, pts[9].y, pts[13].y, pts[17].y);
+  return s.thumb && folded && thumbTipY > lowestOther;
+}
+
+function m8_isFist(pts) {
+  const s = m8_handState(pts);
+  const folded = !(s.index || s.middle || s.ring || s.pinky);
+  const hs = m8_handSize(pts);
+  const thumbNotDown = pts[4].y <= pts[5].y + 0.35 * hs;
+  const thumbNotHeart = m8_dist(pts[4], pts[8]) > 0.25 * hs || !s.thumb;
+  return folded && !s.thumb && thumbNotDown && thumbNotHeart;
+}
+
+function m8_isFingerHeart(pts) {
+  const s = m8_handState(pts);
+  const close = m8_dist(pts[4], pts[8]) < m8_handSize(pts) * 0.40;
+  return close && !(s.middle || s.ring || s.pinky);
+}
+
+function m8_twoHandHeart(allPts) {
+  if (allPts.length < 2) return null;
+  const a = allPts[0];
+  const b = allPts[1];
+  const hs = (m8_handSize(a) + m8_handSize(b)) / 2;
+  const thumbD = m8_dist(a[4], b[4]);
+  const indexD = m8_dist(a[8], b[8]);
+  const indexAbove = a[8].y < a[4].y && b[8].y < b[4].y;
+  if (thumbD < hs * 0.9 && indexD < hs * 0.9 && indexAbove) {
+    return {
+      x: (a[4].x + b[4].x + a[8].x + b[8].x) / 4,
+      y: (a[4].y + b[4].y + a[8].y + b[8].y) / 4
+    };
+  }
+  return null;
+}
+
+function m8_jagged(x, y, steps, stepH, spread, drift = 0) {
+  const pts = [{ x, y }];
+  for (let i = 0; i < steps; i++) {
+    x += (Math.random() * 2 - 1) * spread + drift;
+    y += stepH * (0.6 + Math.random() * 0.6);
+    pts.push({ x, y });
+  }
+  return pts;
+}
+
+function m8_makeBolt(w, h) {
+  const main = m8_jagged(
+    w * (0.1 + Math.random() * 0.8),
+    0,
+    6 + Math.floor(Math.random() * 4),
+    h / 8,
+    Math.max(4, w * 0.05)
+  );
+  const paths = [main];
+  for (let b = 0; b < 2; b++) {
+    const idx = 2 + Math.floor(Math.random() * Math.max(1, main.length - 3));
+    const origin = main[idx];
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    paths.push(
+      m8_jagged(
+        origin.x,
+        origin.y,
+        2 + Math.floor(Math.random() * 3),
+        h / 12,
+        Math.max(3, w * 0.04),
+        dir * w * 0.03
+      )
+    );
+  }
+  return paths;
+}
+
+function m8_updateDrawRainStorm(ctx, w, h, active, isStorm, power, now) {
+  const S = w / 640;
+  const target = active ? 1.0 : 0.0;
+  m8_stormIntensity += (target - m8_stormIntensity) * 0.14;
+
+  if (active) {
+    if (isStorm && !m8_wasStormActive) {
+      m8_nextBolt = now + 0.15 + Math.random() * 0.45;
+    }
+    const dropCount = (isStorm ? 20 : 12) * power;
+    for (let i = 0; i < dropCount; i++) {
+      m8_rainDrops.push({
+        x: Math.random() * w,
+        y: -20 - Math.random() * 30,
+        speed: (isStorm ? 22 + Math.random() * 16 : 16 + Math.random() * 14) * S,
+        len: (isStorm ? 20 + Math.random() * 22 : 14 + Math.random() * 18) * S
+      });
+    }
+    if (isStorm && now >= m8_nextBolt) {
+      m8_bolt = m8_makeBolt(w, h);
+      m8_boltTime = now;
+      m8_nextBolt = now + (0.55 + Math.random() * 1.1) / power;
+    }
+  }
+  m8_wasStormActive = active && isStorm;
+
+  if (m8_stormIntensity > 0.02) {
+    ctx.save();
+    ctx.fillStyle = isStorm
+      ? `rgba(12, 22, 48, ${0.52 * m8_stormIntensity})`
+      : `rgba(20, 40, 80, ${0.32 * m8_stormIntensity})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  // Draw rain drops
+  if (m8_rainDrops.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = isStorm ? "rgba(190, 225, 255, 0.8)" : "rgba(160, 210, 255, 0.72)";
+    ctx.lineWidth = Math.max(1, 1.8 * S);
+    ctx.beginPath();
+    const alive = [];
+    for (let i = 0; i < m8_rainDrops.length; i++) {
+      const d = m8_rainDrops[i];
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 3 * S, d.y + d.len);
+      d.x -= (isStorm ? 3.5 : 2) * S;
+      d.y += d.speed;
+      if (d.y < h + 40) alive.push(d);
+    }
+    ctx.stroke();
+    ctx.restore();
+    m8_rainDrops = alive;
+  }
+
+  // Draw lightning bolt & thunder flash
+  const age = now - m8_boltTime;
+  if (m8_bolt && age < 0.35) {
+    if (age < 0.22 && !(age > 0.09 && age < 0.12)) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      m8_bolt.forEach((pts, idx) => {
+        const k = idx === 0 ? 1.0 : 0.6;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+
+        ctx.strokeStyle = "rgba(80, 160, 255, 0.7)";
+        ctx.lineWidth = Math.max(2, 11 * S * k);
+        ctx.shadowColor = "#66ccff";
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(180, 230, 255, 0.9)";
+        ctx.lineWidth = Math.max(1, 5 * S * k);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1, 2 * S * k);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    const flash =
+      0.55 * Math.max(0, 1 - age / 0.35) +
+      0.25 * Math.max(0, 1 - Math.abs(age - 0.13) / 0.06);
+    if (flash > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(235, 245, 255, ${Math.min(0.75, flash)})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+  }
+}
+
+function m8_drawCuteHeart(ctx, cx, cy, size, fill, outline, face = true) {
+  if (size < 2) return;
+  ctx.save();
+  ctx.beginPath();
+  const steps = 40;
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const px = cx + (x / 16) * size;
+    const py = cy + (y / 16) * size;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, size / 9);
+  ctx.strokeStyle = outline;
+  ctx.stroke();
+
+  // Glossy highlight
+  ctx.beginPath();
+  ctx.ellipse(
+    cx - size * 0.45,
+    cy - size * 0.32,
+    Math.max(1, size * 0.18),
+    Math.max(1, size * 0.10),
+    -0.6,
+    0,
+    Math.PI * 2
+  );
+  ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.fill();
+
+  if (face && size >= 15) {
+    const eyeR = Math.max(1.2, size * 0.09);
+    const ey = cy + size * 0.08;
+    [-1, 1].forEach(sx => {
+      ctx.beginPath();
+      ctx.arc(cx + sx * size * 0.52, cy + size * 0.28, Math.max(1, size * 0.11), 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 130, 160, 0.7)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx + sx * size * 0.30, ey, eyeR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgb(50, 30, 60)";
+      ctx.fill();
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy + size * 0.24, Math.max(1, size * 0.10), 0, Math.PI);
+    ctx.strokeStyle = "rgb(50, 30, 60)";
+    ctx.lineWidth = Math.max(1, size / 16);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function m8_drawSparkle(ctx, cx, cy, s, color) {
+  const k = 0.28;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s);
+  ctx.lineTo(cx + s * k, cy - s * k);
+  ctx.lineTo(cx + s, cy);
+  ctx.lineTo(cx + s * k, cy + s * k);
+  ctx.lineTo(cx, cy + s);
+  ctx.lineTo(cx - s * k, cy + s * k);
+  ctx.lineTo(cx - s, cy);
+  ctx.lineTo(cx - s * k, cy - s * k);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function m8_updateDrawLove(ctx, w, h, active, heartPts, bigPts, S, now) {
+  if (active) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 60, 150, 0.16)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    m8_spawnTick++;
+    if (m8_spawnTick % 2 === 0 && m8_hearts.length < 75) {
+      // Spawn from bottom
+      for (let i = 0; i < 2; i++) {
+        const pal = M8_HEART_PALETTE[Math.floor(Math.random() * M8_HEART_PALETTE.length)];
+        m8_hearts.push({
+          kind: "heart",
+          x: Math.random() * w,
+          y: h + 30,
+          vx: (Math.random() * 2 - 1) * 0.8 * S,
+          vy: -(2.5 + Math.random() * 3.5) * S,
+          size: (14 + Math.random() * 24) * S,
+          life: 90 + Math.floor(Math.random() * 50),
+          phase: Math.random() * 6.28,
+          fill: pal.fill,
+          outline: pal.outline
+        });
+      }
+      // Spawn near detected heart hands
+      heartPts.forEach(([hx, hy, cnt]) => {
+        for (let i = 0; i < cnt; i++) {
+          const pal = M8_HEART_PALETTE[Math.floor(Math.random() * M8_HEART_PALETTE.length)];
+          m8_hearts.push({
+            kind: Math.random() < 0.7 ? "heart" : "spark",
+            x: hx + (Math.random() * 2 - 1) * 50 * S,
+            y: hy + (Math.random() * 2 - 1) * 50 * S,
+            vx: (Math.random() * 2 - 1) * 1.2 * S,
+            vy: -(2 + Math.random() * 2.5) * S,
+            size: (8 + Math.random() * 14) * S,
+            life: 35 + Math.floor(Math.random() * 30),
+            phase: Math.random() * 6.28,
+            fill: pal.fill,
+            outline: pal.outline
+          });
+        }
+      });
+    }
+  }
+
+  const alive = [];
+  for (let i = 0; i < m8_hearts.length; i++) {
+    const p = m8_hearts[i];
+    p.x += p.vx + Math.sin(now * 3 + p.phase) * 1.4 * S;
+    p.y += p.vy;
+    p.phase += 0.15;
+    p.life--;
+    if (p.life > 0 && p.y > -60) {
+      const s = p.size * Math.min(1.0, p.life / 20);
+      if (p.kind === "heart") {
+        m8_drawCuteHeart(ctx, p.x, p.y, s, p.fill, p.outline, true);
+      } else {
+        const twinkle = 0.6 + 0.4 * Math.sin(p.phase * 2);
+        const col = Math.floor(p.phase) % 2 === 0 ? "#ffffff" : "#ffe680";
+        m8_drawSparkle(ctx, p.x, p.y, s * 0.9 * twinkle, col);
+      }
+      alive.push(p);
+    }
+  }
+  m8_hearts = alive;
+
+  if (active) {
+    bigPts.forEach(([bx, by]) => {
+      const pulse = 1 + 0.12 * Math.sin(now * 9);
+      const size = 28 * S * pulse;
+      const cy = by - 60 * S;
+      m8_drawCuteHeart(ctx, bx, cy, size, "rgb(255, 182, 203)", "rgb(230, 100, 140)", true);
+      for (let k = 0; k < 2; k++) {
+        const a = now * 3 + k * Math.PI;
+        m8_drawSparkle(ctx, bx + Math.cos(a) * 50 * S, cy + Math.sin(a) * 40 * S, 7 * S, "#ffffff");
+      }
+    });
+  }
+}
+
+function m8_updateDrawDisco(ctx, w, h, active, power, now) {
+  const S = w / 640;
+  m8_discoIntensity += ((active ? 1.0 : 0.0) - m8_discoIntensity) * 0.15;
+  if (m8_discoIntensity < 0.02) return;
+
+  const I = m8_discoIntensity;
+  const hue = (now * 1.5) % 1.0;
+  const [r, g, b] = m8_hsvToRgb(hue, 1, 1);
+  const beat = Math.sin(now * 22) > 0;
+
+  ctx.save();
+  ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(beat ? 0.36 : 0.16) * I})`;
+  ctx.fillRect(0, 0, w, h);
+
+  // Spotlight beams
+  ctx.globalCompositeOperation = "lighter";
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const x0 = w * (i + 0.5) / n;
+    const x1 = x0 + Math.sin(now * 4 + i) * w * 0.25;
+    const [br, bg, bb] = m8_hsvToRgb((hue + i / n) % 1.0, 1, 1);
+    ctx.fillStyle = `rgba(${br}, ${bg}, ${bb}, ${0.32 * I})`;
+    ctx.beginPath();
+    ctx.moveTo(x0, 0);
+    ctx.lineTo(x1 - 70 * S, h);
+    ctx.lineTo(x1 + 70 * S, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Lasers
+  const emitters = [0.0, 1.0, 0.5];
+  if (power >= 2) emitters.push(0.25, 0.75);
+  const cx = w / 2;
+  const cy = h * 0.6;
+  const len = 2 * Math.hypot(w, h);
+  emitters.forEach((ex, ei) => {
+    const ox = ex * w;
+    const oy = 0;
+    const col = M8_LASER_COLORS[ei % M8_LASER_COLORS.length];
+    const base = Math.atan2(cy - oy, cx - ox);
+    for (let k = 0; k < 4; k++) {
+      const ang = base + 0.95 * Math.sin(now * 1.7 + k * 0.9 + ei * 1.3);
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.45 * I;
+      ctx.lineWidth = Math.max(1.5, 3 * S);
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1.0;
+
+  // Sparkles
+  for (let i = 0; i < 20; i++) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * I})`;
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, (1.5 + Math.random() * 3) * S, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Disco ball
+  ctx.save();
+  ctx.globalAlpha = I;
+  const ballR = 28 * S;
+  ctx.fillStyle = "#e6e6e6";
+  ctx.shadowColor = "#ffffff";
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  ctx.arc(w / 2, 38 * S, ballR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  for (let i = 0; i < 8; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rr = Math.random() * (ballR * 0.8);
+    ctx.fillStyle = `rgb(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)})`;
+    ctx.beginPath();
+    ctx.arc(w / 2 + Math.cos(a) * rr, 38 * S + Math.sin(a) * rr, 3 * S, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function setMode8Override(eff) {
+  m8_override = eff;
+  const autoBtn = document.getElementById("btn-m8-auto");
+  if (autoBtn) {
+    autoBtn.textContent = eff ? `🔄 Kembali ke Auto Gestur (Aktif: ${eff.toUpperCase()})` : "🤖 Auto Deteksi Gestur";
+  }
+}
+
+function takeMode8Snapshot() {
+  const canvas = document.getElementById("canvas-mode8");
+  if (!canvas) return;
+  const link = document.createElement("a");
+  link.download = `trend_efek_${Date.now()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+function renderMode8(faces, hands, video) {
+  const canvas = document.getElementById("canvas-mode8");
+  const vid = video || document.getElementById("video-mode8");
+  if (!canvas || !vid) return;
+
+  const ctx = canvas.getContext("2d");
+  const vw = vid.videoWidth || 960;
+  const vh = vid.videoHeight || 540;
+
+  if (canvas.width !== vid.clientWidth || canvas.height !== vid.clientHeight) {
+    canvas.width = vid.clientWidth || 960;
+    canvas.height = vid.clientHeight || 540;
+  }
+  const cw = canvas.width;
+  const ch = canvas.height;
+  const S = cw / 640;
+  const now = performance.now() / 1000;
+
+  // Draw mirrored cover-fit video onto canvas
+  ctx.save();
+  ctx.clearRect(0, 0, cw, ch);
+  if (vid.readyState >= 2) {
+    const scale = Math.max(cw / vw, ch / vh);
+    const dw = vw * scale;
+    const dh = vh * scale;
+    const dx = (cw - dw) / 2;
+    const dy = (ch - dh) / 2;
+    ctx.translate(cw, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(vid, cw - dx - dw, dy, dw, dh);
+  }
+  ctx.restore();
+
+  function mapPt(kp) {
+    const scale = Math.max(cw / vw, ch / vh);
+    const offsetX = (cw - vw * scale) / 2;
+    const offsetY = (ch - vh * scale) / 2;
+    return {
+      x: cw - (kp.x * scale + offsetX),
+      y: kp.y * scale + offsetY
+    };
+  }
+
+  const allPts = (hands || []).map(h => h.keypoints.map(mapPt));
+  const counts = { rain: 0, storm: 0, love: 0, disco: 0 };
+  const heartPts = [];
+  const bigPts = [];
+  let rawGesture = null;
+
+  if (allPts.length > 0) {
+    const center = m8_twoHandHeart(allPts);
+    if (center) {
+      counts.love += 2;
+      heartPts.push([center.x, center.y, 4]);
+      bigPts.push([center.x, center.y]);
+      rawGesture = "love";
+    }
+
+    allPts.forEach(pts => {
+      if (m8_isRock(pts)) {
+        counts.disco++;
+        if (!rawGesture) rawGesture = "disco";
+      } else if (m8_isFist(pts)) {
+        counts.storm++;
+        if (!rawGesture) rawGesture = "storm";
+      } else if (m8_isThumbsDown(pts)) {
+        counts.rain++;
+        if (!rawGesture) rawGesture = "rain";
+      } else if (!center && m8_isFingerHeart(pts)) {
+        counts.love++;
+        const px = (pts[4].x + pts[8].x) / 2;
+        const py = (pts[4].y + pts[8].y) / 2;
+        heartPts.push([px, py, 2]);
+        bigPts.push([px, py]);
+        if (!rawGesture) rawGesture = "love";
+      }
+    });
+  }
+
+  // History smoothing (deque maxlen 6, majority >= 4)
+  m8_history.push(rawGesture);
+  if (m8_history.length > 6) m8_history.shift();
+  const freq = {};
+  m8_history.forEach(g => {
+    const k = g || "none";
+    freq[k] = (freq[k] || 0) + 1;
+  });
+  let common = null;
+  let maxCount = 0;
+  for (const [k, v] of Object.entries(freq)) {
+    if (v > maxCount) {
+      maxCount = v;
+      common = k === "none" ? null : k;
+    }
+  }
+  let stable = maxCount >= 4 ? common : null;
+
+  for (const k of ["rain", "storm", "love", "disco"]) {
+    if (counts[k] > 0) {
+      m8_lastSeen[k] = now;
+      m8_power[k] = Math.min(2, counts[k]);
+    }
+  }
+
+  if (m8_override) {
+    stable = m8_override;
+    m8_lastSeen[m8_override] = now;
+    m8_power[m8_override] = Math.max(1, counts[m8_override] || 1);
+  }
+
+  const HOLD = 0.15;
+  const stormActive = stable === "storm" || (!m8_override && now - m8_lastSeen.storm < HOLD);
+  const rainActive = !stormActive && (stable === "rain" || (!m8_override && now - m8_lastSeen.rain < HOLD));
+  const discoActive = stable === "disco" || (!m8_override && now - m8_lastSeen.disco < HOLD);
+  const loveActive = stable === "love" || (!m8_override && now - m8_lastSeen.love < HOLD);
+
+  // Apply effects
+  m8_updateDrawRainStorm(
+    ctx,
+    cw,
+    ch,
+    stormActive || rainActive,
+    stormActive,
+    stormActive ? m8_power.storm : m8_power.rain,
+    now
+  );
+  m8_updateDrawDisco(ctx, cw, ch, discoActive, m8_power.disco, now);
+  m8_updateDrawLove(ctx, cw, ch, loveActive, heartPts, bigPts, S, now);
+
+  // Optional hand skeleton overlay
+  const showSkel = document.getElementById("chk-m8-skeleton")
+    ? document.getElementById("chk-m8-skeleton").checked
+    : true;
+  if (showSkel && allPts.length > 0) {
+    allPts.forEach(pts => {
+      ctx.save();
+      ctx.strokeStyle = "#00ff88";
+      ctx.lineWidth = 2;
+      SKELETON_PAIRS.forEach(([a, b]) => {
+        if (pts[a] && pts[b]) {
+          ctx.beginPath();
+          ctx.moveTo(pts[a].x, pts[a].y);
+          ctx.lineTo(pts[b].x, pts[b].y);
+          ctx.stroke();
+        }
+      });
+      pts.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#ff2255";
+        ctx.fill();
+      });
+      ctx.restore();
+    });
+  }
+
+  // Bottom HUD label
+  const LABELS = {
+    storm: "✊ Tangan Kepal -> BADAI PETIR!",
+    rain: "👎 Jempol ke Bawah -> HUJAN",
+    love: "💖 Love -> LOVE IMUT",
+    disco: "🤘 Rock / Metal -> DISKO + LASER"
+  };
+  const activeKey = stormActive ? "storm" : rainActive ? "rain" : discoActive ? "disco" : loveActive ? "love" : null;
+  const hudText = activeKey
+    ? LABELS[activeKey]
+    : "Tunjukkan gestur: ✊ Kepal (Badai Petir) | 👎 Jempol Bawah (Hujan) | 🫰 Love | 🤘 Rock (Disko)";
+
+  ctx.save();
+  ctx.font = `bold ${Math.max(13, Math.round(14 * S))}px Outfit, sans-serif`;
+  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+  ctx.fillRect(10, ch - 42, cw - 20, 30);
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(hudText, 20, ch - 27);
+  ctx.restore();
+
+  // Update sidebar stats
+  const elEff = document.getElementById("res-m8-effect");
+  const elGes = document.getElementById("res-m8-gesture");
+  const elHnd = document.getElementById("res-m8-hands");
+  const elPow = document.getElementById("res-m8-power");
+  if (elEff) elEff.textContent = activeKey ? activeKey.toUpperCase() : "Standby";
+  if (elGes) elGes.textContent = rawGesture ? rawGesture.toUpperCase() : "-";
+  if (elHnd) elHnd.textContent = allPts.length;
+  if (elPow) elPow.textContent = (activeKey ? m8_power[activeKey] : 1) + "x";
+}
+
+window.setMode8Override = setMode8Override;
+window.takeMode8Snapshot = takeMode8Snapshot;

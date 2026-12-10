@@ -59,6 +59,9 @@
       <button id="tab-mode7" class="tab-btn" onclick="switchMode('mode7')">
         <span>⚡</span> Mode 7: Energy Duel
       </button>
+      <button id="tab-mode8" class="tab-btn" onclick="switchMode('mode8')">
+        <span>⛈️</span> Mode 8: Trend Efek
+      </button>
     </nav>
   </header>
 
@@ -642,6 +645,68 @@
     </div>
   </main>
 
+  <!-- PAGE 8: Trend Efek Gestur (Badai Petir, Hujan, Love, Disko) -->
+  <main id="page-mode8" class="page-view">
+    <div class="mode1-layout">
+      <div class="video-box-main" style="position:relative;">
+        <video id="video-mode8" autoplay muted playsinline style="position:absolute;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;z-index:0;"></video>
+        <canvas id="canvas-mode8" style="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;"></canvas>
+      </div>
+
+      <aside class="results-sidebar" style="overflow-y:auto;">
+        <div class="sidebar-header">
+          <h2>⛈️ Trend Efek Gestur</h2>
+        </div>
+
+        <div class="res-grid">
+          <div class="res-card">
+            <span class="label">Efek Aktif</span>
+            <span id="res-m8-effect" class="val" style="color:#00f0ff;">Standby</span>
+          </div>
+          <div class="res-card">
+            <span class="label">Gestur</span>
+            <span id="res-m8-gesture" class="val" style="color:#ffcc00;">-</span>
+          </div>
+          <div class="res-card">
+            <span class="label">Jumlah Tangan</span>
+            <span id="res-m8-hands" class="val">0</span>
+          </div>
+          <div class="res-card">
+            <span class="label">Kekuatan</span>
+            <span id="res-m8-power" class="val" style="color:#ff007f;">1x</span>
+          </div>
+        </div>
+
+        <div class="name-edit-panel">
+          <div class="name-edit-header"><span>🎭 Panduan Gestur Trend</span></div>
+          <div class="feature-info-box" style="font-size:0.78rem;">
+            <p>✊ <strong>Tangan Kepal (Merdeka):</strong> ⛈️ <strong>BADAI PETIR</strong> — Hujan deras + petir menyambar + kilat!</p>
+            <p>👎 <strong>Jempol ke Bawah:</strong> 🌧️ <strong>HUJAN</strong> — Suasana mendung + rintik hujan.</p>
+            <p>🫰 <strong>Finger Heart / 🫶 2 Tangan:</strong> 💖 <strong>LOVE</strong> — Hati pastel imut melayang + kilau.</p>
+            <p>🤘 <strong>Rock / Metal:</strong> 🪩 <strong>DISKO + LASER</strong> — Bola disko + sorot lampu warna-warni.</p>
+          </div>
+        </div>
+
+        <div class="name-edit-panel" style="margin-top:8px;">
+          <div class="name-edit-header"><span>🎛️ Mode Efek & Kontrol</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            <button id="btn-m8-auto" onclick="setMode8Override(null)" style="flex:1 1 100%;background:linear-gradient(135deg, #00f0ff, #0066ff);border:none;color:#000;border-radius:6px;padding:7px;font-size:0.78rem;cursor:pointer;font-weight:700;">🤖 Auto Deteksi Gestur</button>
+            <button onclick="setMode8Override('storm')" style="flex:1 1 45%;background:rgba(0,180,255,0.2);border:1px solid #00b4ff;color:#fff;border-radius:6px;padding:6px;font-size:0.75rem;cursor:pointer;font-weight:600;">⛈️ Badai Petir</button>
+            <button onclick="setMode8Override('rain')" style="flex:1 1 45%;background:rgba(100,150,255,0.2);border:1px solid #6496ff;color:#fff;border-radius:6px;padding:6px;font-size:0.75rem;cursor:pointer;font-weight:600;">🌧️ Hujan</button>
+            <button onclick="setMode8Override('love')" style="flex:1 1 45%;background:rgba(255,80,170,0.2);border:1px solid #ff50aa;color:#fff;border-radius:6px;padding:6px;font-size:0.75rem;cursor:pointer;font-weight:600;">💖 Love</button>
+            <button onclick="setMode8Override('disco')" style="flex:1 1 45%;background:rgba(200,0,255,0.2);border:1px solid #c800ff;color:#fff;border-radius:6px;padding:6px;font-size:0.75rem;cursor:pointer;font-weight:600;">🪩 Disko</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+            <label style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chk-m8-skeleton" checked style="accent-color:#00f0ff;"> Tampilkan Skeleton Tangan
+            </label>
+            <button onclick="takeMode8Snapshot()" style="background:rgba(0,255,153,0.2);border:1px solid #00ff99;color:#fff;border-radius:6px;padding:8px;font-size:0.8rem;cursor:pointer;font-weight:700;">📸 Foto Efek Trend</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
   <!-- Modal Panduan & Info (Toggle Kiri Atas Header) -->
   <div id="guide-modal" class="guide-modal-overlay" onclick="closeGuideModalOutside(event)">
     <div class="guide-modal-card" onclick="event.stopPropagation()">
@@ -702,6 +767,12 @@
           • <strong>🖐️ Tangan Buka (Open):</strong> Energy Blast (Mendorong benturan energi ke lawan).<br>
           • <strong>☝️ Telunjuk (Point):</strong> Energy Laser Beam (Tembakan laser presisi).<br>
           • <strong>✌️ Peace (2 Jari):</strong> Energy Shield (Perisai pelindung serangan).</p>
+
+          <p><strong>⛈️ Mode 8: Trend Efek Gestur (Badai Petir, Hujan, Love, Disko)</strong><br>
+          • <strong>✊ Tangan Kepal (Merdeka):</strong> Badai Petir — Hujan deras + petir bercabang + kilat flash.<br>
+          • <strong>👎 Jempol ke Bawah:</strong> Hujan — Rintik hujan dengan suasana mendung.<br>
+          • <strong>🫰 Finger Heart / 🫶 2 Tangan:</strong> Love — Partikel hati pastel imut & kilau.<br>
+          • <strong>🤘 Rock / Metal:</strong> Disko + Laser — Bola disko, sorot lampu warna-warni & strobe.</p>
         </div>
 
         <div class="guide-section">
