@@ -278,7 +278,7 @@ function renderMode1(faces, hands) {
 }
 
 // MODE 2: Photo Blur Trend (Portrait Depth Bokeh)
-// BLUR hanya aktif saat ✌️ 2 jari (telunjuk + jari tengah naik, lainnya turun)
+// BLUR hanya aktif saat ✌️ 2 jari (telunjuk + jari tengah naik, lainnya turun)
 function renderMode2(faces, hands) {
   const videoElem = document.getElementById("video-mode2");
   const blurCanvas = document.getElementById("overlay-mode2");
@@ -292,7 +292,7 @@ function renderMode2(faces, hands) {
 
   ctx.clearRect(0, 0, blurCanvas.width, blurCanvas.height);
 
-  // Deteksi ✌️ Peace / 2 jari: HANYA telunjuk & jari tengah naik, jari manis & kelingking turun
+  // Deteksi ✌️ Peace / 2 jari: HANYA telunjuk & jari tengah naik, jari manis & kelingking turun
   let isPeaceGesture = false;
   let peaceHand = null;
 
@@ -311,11 +311,11 @@ function renderMode2(faces, hands) {
 
   const isBlurActive = isPeaceGesture || isPhotoBlurActive;
 
-  // Terapkan blur HANYA kalau gesture ✌️ 2 jari terdeteksi
+  // Terapkan blur HANYA kalau gesture ✌️ 2 jari terdeteksi
   if (isBlurActive) {
     videoElem.classList.add("blurred");
 
-    // Overlay titik neon di atas tangan yang gesture ✌️
+    // Overlay titik neon di atas tangan yang gesture ✌️
     if (peaceHand) {
       const k = peaceHand;
       ctx.save();
@@ -345,7 +345,7 @@ function renderMode2(faces, hands) {
       ctx.shadowBlur = 0;
       ctx.font = "bold 18px Outfit, sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText("✌️ Photo Blur ON", 16, 32);
+      ctx.fillText("✌️ Photo Blur ON", 16, 32);
 
       ctx.restore();
     }
@@ -356,7 +356,7 @@ function renderMode2(faces, hands) {
     if (hands.length > 0) {
       ctx.font = "bold 16px Outfit, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.fillText("✌️ Tunjuk 2 jari untuk blur", 16, 32);
+      ctx.fillText("✌️ Tunjuk 2 jari untuk blur", 16, 32);
     }
   }
 
@@ -367,11 +367,11 @@ function renderMode2(faces, hands) {
   const elHandCount = document.getElementById("res-mode2-hand-count");
 
   if (elBlurStatus) {
-    elBlurStatus.textContent = isBlurActive ? "✨ AKTIF (Bokeh)" : "Off (Butuh ✌️ 2 Jari)";
+    elBlurStatus.textContent = isBlurActive ? "✨ AKTIF (Bokeh)" : "Off (Butuh ✌️ 2 Jari)";
     elBlurStatus.style.color = isBlurActive ? "var(--neon-green)" : "var(--neon-cyan)";
   }
   if (elGesture) {
-    elGesture.textContent = isPeaceGesture ? "✌️ 2 Jari (Peace)" : (hands.length > 0 ? "Tangan Terdeteksi" : "-");
+    elGesture.textContent = isPeaceGesture ? "✌️ 2 Jari (Peace)" : (hands.length > 0 ? "Tangan Terdeteksi" : "-");
   }
   if (elFaceCount) elFaceCount.textContent = faces.length;
   if (elHandCount) elHandCount.textContent = hands.length;
@@ -506,7 +506,7 @@ function toggleAutoSyncAudio(enabled) {
 function updateMode2AudioUI() {
   const btn = document.getElementById("btn-toggle-mode2-audio");
   if (btn) {
-    btn.textContent = isMode2AudioPlaying ? "â¸ï¸ Mute Audio MP3" : "ðŸŽµ Play Musik MP3";
+    btn.textContent = isMode2AudioPlaying ? "⏸️ Mute Audio MP3" : "🎵 Play Musik MP3";
     btn.style.color = "#ffffff";
     btn.style.fontWeight = "700";
     btn.style.textShadow = "0 1px 4px rgba(0,0,0,0.5)";
@@ -581,7 +581,7 @@ function toggleAutoSyncMode4Audio(enabled) {
 function updateMode4AudioUI() {
   const btn = document.getElementById("btn-toggle-mode4-audio");
   if (btn) {
-    btn.textContent = isMode4AudioPlaying ? "â¸ï¸ Mute Audio MP3" : "ðŸŽµ Play Musik MP3";
+    btn.textContent = isMode4AudioPlaying ? "⏸️ Mute Audio MP3" : "🎵 Play Musik MP3";
     btn.style.color = "#ffffff";
     btn.style.fontWeight = "700";
     btn.style.textShadow = "0 1px 4px rgba(0,0,0,0.5)";
@@ -617,21 +617,21 @@ function syncMode4AudioWithHands(isHandDetected) {
 
 const M3_SHAPES = [
   { id: "HEART", name: "REALISTIC LOVE 3D", emoji: "💖" },
-  { id: "STAR_FORGE", name: "STAR FORGE 3D", emoji: "âš¡" },
-  { id: "EARTH_SOLAR", name: "BUMI TATA SURYA", emoji: "🌍" },
+  { id: "STAR_FORGE", name: "STAR FORGE 3D", emoji: "⚡" },
+  { id: "EARTH_SOLAR", name: "BUMI TATA SURYA", emoji: "🌍" },
   { id: "MZKYZAK_NAME", name: "PARTIKEL MZKYZAK", emoji: "✨" },
   { id: "GALAXY", name: "GALAXY", emoji: "🌌" },
-  { id: "NEBULA", name: "NEBULA", emoji: "🌍 " },
-  { id: "SATURN", name: "SATURN", emoji: "ðŸª" },
-  { id: "LOTUS", name: "LOTUS", emoji: "ðŸª·" },
-  { id: "JELLYFISH", name: "JELLYFISH", emoji: "ðŸª¼" },
-  { id: "TORUS", name: "TORUS", emoji: "ðŸ©" },
-  { id: "TORNADO", name: "TORNADO", emoji: "🌍ª" },
-  { id: "DOUBLEHELIX", name: "DOUBLE HELIX", emoji: "ðŸ§¬" },
-  { id: "CUBE", name: "CUBE", emoji: "ðŸ§Š" },
+  { id: "NEBULA", name: "NEBULA", emoji: "🌠" },
+  { id: "SATURN", name: "SATURN", emoji: "🪐" },
+  { id: "LOTUS", name: "LOTUS", emoji: "🪷" },
+  { id: "JELLYFISH", name: "JELLYFISH", emoji: "🪼" },
+  { id: "TORUS", name: "TORUS", emoji: "🍩" },
+  { id: "TORNADO", name: "TORNADO", emoji: "🌪️" },
+  { id: "DOUBLEHELIX", name: "DOUBLE HELIX", emoji: "🧬" },
+  { id: "CUBE", name: "CUBE", emoji: "🧊" },
   { id: "BUTTERFLY", name: "BUTTERFLY", emoji: "🦋" },
-  { id: "PEACHBLOSSOM", name: "PEACH BLOSSOM", emoji: "🌍¸" },
-  { id: "MZKYZAK_STAR", name: "MZKYZAK STAR", emoji: "â­" },
+  { id: "PEACHBLOSSOM", name: "PEACH BLOSSOM", emoji: "🌸" },
+  { id: "MZKYZAK_STAR", name: "MZKYZAK STAR", emoji: "⭐" },
 ];
 
 let m3_shapeIdx = 0;
@@ -791,7 +791,7 @@ function renderMode3(faces, hands) {
         }
         m3_prevRollAngle = angle;
         targetScale = 1.1;
-        detectedGesture = "✌️ 2 Jari (Plane Roll Z)";
+        detectedGesture = "✌️ 2 Jari (Plane Roll Z)";
       } else if (isIndexOnly) {
         // Fine Precision View Rotation (Index Tip)
         if (m3_prevFingerPos !== null) {
@@ -887,7 +887,7 @@ function renderMode3(faces, hands) {
     ctx.textAlign = "center";
     ctx.shadowColor = "#00ff99";
     ctx.shadowBlur = 20;
-    ctx.fillText("â­ MZKYZAK BINTANG KECIL 3D â­", W / 2, 45);
+    ctx.fillText("⭐ MZKYZAK BINTANG KECIL 3D ⭐", W / 2, 45);
     ctx.restore();
   }
 
@@ -960,15 +960,15 @@ function rl_showToast(msg) {
 
 // Filter bank matching python-handtrack main.py & Retrolens
 const RETROLENS_FILTERS = [
-  { id: "dual-tone", name: "DUAL-TONE", emoji: "ðŸŽ¨", fn: applyDualTone },
-  { id: "mono", name: "MONO", emoji: "âš«", fn: applyMono },
-  { id: "pixelate", name: "PIXELATE", emoji: "ðŸŸ¦", fn: applyPixelate },
+  { id: "dual-tone", name: "DUAL-TONE", emoji: "🎨", fn: applyDualTone },
+  { id: "mono", name: "MONO", emoji: "⚫", fn: applyMono },
+  { id: "pixelate", name: "PIXELATE", emoji: "🟦", fn: applyPixelate },
   { id: "invert", name: "INVERT", emoji: "", fn: applyInvert },
   { id: "sepia", name: "SEPIA", emoji: "📜", fn: applySepia },
-  { id: "blur", name: "BLUR", emoji: "🌍«", fn: applyBlur },
-  { id: "thermal", name: "THERMAL", emoji: "🌍¡", fn: applyThermal },
+  { id: "blur", name: "BLUR", emoji: "🌫️", fn: applyBlur },
+  { id: "thermal", name: "THERMAL", emoji: "🌡️", fn: applyThermal },
   { id: "sketch", name: "SKETCH", emoji: "", fn: applySketch },
-  { id: "glitch", name: "GLITCH", emoji: "âš¡", fn: applyGlitch },
+  { id: "glitch", name: "GLITCH", emoji: "⚡", fn: applyGlitch },
   { id: "neon", name: "NEON", emoji: "", fn: applyNeon },
   { id: "rainbow", name: "RAINBOW", emoji: "🌈", fn: applyRainbowWave },
 ];
@@ -1605,6 +1605,12 @@ function switchMode(mode) {
     if (mode4AudioElement && !mode4AudioElement.paused) {
       mode4AudioElement.pause();
     }
+  }
+  if (mode !== "mode8") {
+    if (typeof mode8AudioElement !== "undefined" && mode8AudioElement && !mode8AudioElement.paused) {
+      mode8AudioElement.pause();
+    }
+    prevMode8HandDetectedState = false;
   }
 
   if (mode === "mode3" && mediaStream) {
@@ -3622,7 +3628,82 @@ function renderMode8(faces, hands, video) {
   if (elGes) elGes.textContent = rawGesture ? rawGesture.toUpperCase() : "-";
   if (elHnd) elHnd.textContent = allPts.length;
   if (elPow) elPow.textContent = (activeKey ? m8_power[activeKey] : 1) + "x";
+
+  // Auto-play trend_tiktok.mp3 saat hand tracking aktif di Mode 8
+  syncMode8AudioWithHands(allPts.length > 0);
+}
+
+// --- MODE 8 MP3 AUDIO ENGINE (trend_tiktok.mp3) ---
+let mode8AudioElement = new Audio("trend_tiktok.mp3");
+let isMode8AudioPlaying = false;
+let isAutoSyncMode8AudioEnabled = true;
+let prevMode8HandDetectedState = false;
+
+mode8AudioElement.loop = true;
+mode8AudioElement.volume = 0.8;
+
+mode8AudioElement.onplay = () => {
+  isMode8AudioPlaying = true;
+  updateMode8AudioUI();
+};
+mode8AudioElement.onpause = () => {
+  try {
+    mode8AudioElement.currentTime = 0;
+  } catch (e) { }
+  isMode8AudioPlaying = false;
+  updateMode8AudioUI();
+};
+
+function toggleMode8Audio() {
+  if (mode8AudioElement.paused) {
+    mode8AudioElement.currentTime = 0;
+    mode8AudioElement.play().catch(e => console.log("Mode 8 Audio play error:", e));
+  } else {
+    mode8AudioElement.pause();
+    mode8AudioElement.currentTime = 0;
+  }
+}
+
+function updateMode8AudioVolume(val) {
+  const vol = parseFloat(val) / 100;
+  mode8AudioElement.volume = vol;
+  const valEl = document.getElementById("mode8-volume-val");
+  if (valEl) valEl.textContent = Math.round(vol * 100) + "%";
+}
+
+function toggleAutoSyncMode8Audio(enabled) {
+  isAutoSyncMode8AudioEnabled = enabled;
+}
+
+function updateMode8AudioUI() {
+  const btn = document.getElementById("btn-toggle-mode8-audio");
+  if (btn) {
+    btn.textContent = isMode8AudioPlaying ? "⏸️ Mute Audio MP3" : "🎵 Play Musik MP3";
+    btn.style.color = "#ffffff";
+    btn.style.fontWeight = "700";
+    btn.style.textShadow = "0 1px 4px rgba(0,0,0,0.5)";
+    btn.style.background = isMode8AudioPlaying
+      ? "linear-gradient(135deg, #ff0055, #ff0090)"
+      : "linear-gradient(135deg, #ff007f, #ffcc00)";
+  }
+}
+
+function syncMode8AudioWithHands(isHandDetected) {
+  if (isHandDetected === prevMode8HandDetectedState) return;
+  prevMode8HandDetectedState = isHandDetected;
+
+  if (!isAutoSyncMode8AudioEnabled) return;
+
+  if (isHandDetected) {
+    if (!isMode8AudioPlaying) {
+      mode8AudioElement.currentTime = 0;
+      mode8AudioElement.play().catch(() => { });
+    }
+  }
 }
 
 window.setMode8Override = setMode8Override;
 window.takeMode8Snapshot = takeMode8Snapshot;
+window.toggleMode8Audio = toggleMode8Audio;
+window.updateMode8AudioVolume = updateMode8AudioVolume;
+window.toggleAutoSyncMode8Audio = toggleAutoSyncMode8Audio;

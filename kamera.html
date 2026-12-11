@@ -703,6 +703,32 @@
             <button onclick="takeMode8Snapshot()" style="background:rgba(0,255,153,0.2);border:1px solid #00ff99;color:#fff;border-radius:6px;padding:8px;font-size:0.8rem;cursor:pointer;font-weight:700;">📸 Foto Efek Trend</button>
           </div>
         </div>
+
+        <!-- Panel Toggle MP3 & Audio Mode 8 -->
+        <div class="name-edit-panel" style="margin-top: 8px;">
+          <div class="name-edit-header">
+            <span>🎵 Musik Trend TikTok (MP3)</span>
+          </div>
+          <div class="feature-info-box" style="margin-bottom: 10px;">
+            <p style="font-size: 0.78rem; margin: 0;"><strong>🎶 Auto Music:</strong> Lagu <code>trend_tiktok.mp3</code> otomatis diputar saat hand tracking aktif!</p>
+          </div>
+          <div class="audio-controls-box">
+            <div style="margin-bottom: 10px;">
+              <button id="btn-toggle-mode8-audio" class="btn-primary" onclick="toggleMode8Audio()" style="width: 100%; padding: 8px 10px; font-size: 0.82rem; font-weight: 700; color: #ffffff; background: linear-gradient(135deg, #ff007f, #ffcc00); border: none; text-shadow: 0 1px 4px rgba(0,0,0,0.5);">
+                🎵 Play Musik MP3
+              </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="label" style="font-size: 0.78rem; color: var(--text-muted);">Volume:</span>
+              <input type="range" id="mode8-audio-volume" min="0" max="100" value="80" oninput="updateMode8AudioVolume(this.value)" style="flex: 1; cursor: pointer; accent-color: #ff007f;">
+              <span id="mode8-volume-val" style="font-size: 0.78rem; color: #ff007f; width: 32px; font-weight: 600;">80%</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-muted);">
+              <input type="checkbox" id="chk-auto-sync-mode8-audio" checked onchange="toggleAutoSyncMode8Audio(this.checked)" style="cursor: pointer; width: 14px; height: 14px; accent-color: #ff007f;">
+              <label for="chk-auto-sync-mode8-audio" style="cursor: pointer;">Auto-Play saat Hand Tracking</label>
+            </div>
+          </div>
+        </div>
       </aside>
     </div>
   </main>
