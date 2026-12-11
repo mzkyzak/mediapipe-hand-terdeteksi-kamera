@@ -10,7 +10,7 @@ Aplikasi **AI Computer Vision & Hand Gesture Recognition** modern berbasis web y
 
 ---
 
-## 📸 Demo & Tangkapan Layar
+## 📸 Permainan gesture camera & Tangkapan Layar
 
 | **Mode 1: Panggil Nama TTS** | **Mode 2: Photo Blur Bokeh** |
 | :---: | :---: |
